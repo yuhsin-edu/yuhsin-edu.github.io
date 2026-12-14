@@ -7516,7 +7516,9 @@ function applyTrendHtml(record) {
       const newlyAdded = Boolean(item?.multiplier) && !previous && previousItems.length > 0;
       const multiplierChanged = newlyAdded || Boolean(previous?.multiplier && item?.multiplier && Number(previous.multiplier) !== Number(item.multiplier));
       if (item?.pending) return { text: "—", note: `${item.multiplier} 倍`, noteChanged: multiplierChanged, compare: false };
-      if (!item || item.score == null) return null;
+      // 該年有篩選資料、但沒有用這個組合：打 ✕（不採計）；該年沒有資料或沒有結果仍是「—」。
+      if (!item) return (sieveByYear.get(year) || []).length ? { adjusted: true } : null;
+      if (item.score == null) return null;
       const multiplierKnown = previous?.multiplier && item.multiplier;
       return {
         num: item.score,
