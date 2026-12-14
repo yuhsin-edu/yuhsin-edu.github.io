@@ -7425,7 +7425,8 @@ function trendCardHtml({ title, years, currentYear, groups, tags = "", notes = [
     // 數字固定靠右，增減放在右側固定寬度的欄位，有沒有箭頭都不會推動數字。
     // 倍率等附註放在同一格的數字正下方。
     const slot = (value, delta = "", note = "", noteChanged = false) => `<span class="trend-cell"><span class="trend-val">${value}</span><span class="trend-slot">${delta}</span>${note ? `<small class="trend-mul${noteChanged ? " is-changed" : ""}">${escapeHtml(note)}</small>` : ""}</span>`;
-    if (cell?.adjusted) return `<td class="trend-adjusted">${slot(`<span class="trend-adjusted-tag">已調整</span>`)}</td>`;
+    // 今年已不用的組合：數字位置打叉，下方小字「已調整」（和倍率同一行位置）。
+    if (cell?.adjusted) return `<td class="trend-adjusted">${slot(`<span class="trend-adjusted-mark" aria-hidden="true">✕</span>`, "", "已調整")}</td>`;
     if (!cell || (cell.num == null && !cell.text)) return `<td class="trend-na">${slot("—")}</td>`;
     const shown = cell.text ?? cell.num;
     const delta = cell.compare === false || !previous ? "" : trendDeltaHtml(cell.num, previous.num, cell.unit || "");

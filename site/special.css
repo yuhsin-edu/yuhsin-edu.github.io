@@ -231,15 +231,5 @@ details.rv-desc[open] summary { margin-bottom: 6px; }
 /* 繁星學群標籤、分發檢定 */
 .trend-tag.is-neutral { border-color: #cfe0ea; background: #eef5f9; color: #2c5f80; }
 .dist-threshold { margin-top: 12px; }
-/* 今年已不用的往年篩選組合：今年那一格標「已調整」，和其他年的數字同一行。 */
-.trend-adjusted-tag {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #fdeceb;
-  color: #c0392b;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 18px;
-  white-space: nowrap;
-}
+/* 今年已不用的往年篩選組合：今年那一格在數字位置打叉，下方小字「已調整」。 */
+.trend-adjusted-mark { color: #c0392b; font-weight: 800; }
