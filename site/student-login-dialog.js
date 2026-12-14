@@ -11,49 +11,45 @@
   dialog.className = "student-login-dialog";
   dialog.setAttribute("aria-labelledby", "studentDialogTitle");
   dialog.innerHTML = `
-    <button class="student-dialog-close" type="button" aria-label="關閉登入視窗">×</button>
-    <p class="student-dialog-status" role="status" hidden></p>
+    <button class="student-dialog-close" type="button" aria-label="關閉">×</button>
     <section class="student-dialog-login">
-      <h2 id="studentDialogTitle" tabindex="-1">登入</h2>
+      <header class="student-dialog-head"><h2 id="studentDialogTitle" tabindex="-1">登入</h2><p>第一次用 Google 登入會自動建立帳號</p></header>
+      <p class="student-dialog-status" role="status" hidden></p>
       <button class="student-dialog-google" type="button">${GOOGLE}<span>用 Google 登入</span></button>
-      <p class="student-dialog-hint student-dialog-center">第一次使用會自動建立帳號</p>
       <button class="student-dialog-guest" type="button" hidden>先以訪客使用</button>
-      <p class="student-dialog-hint student-dialog-guest-hint" hidden>訪客的追蹤清單只存在這個瀏覽器；登入後會存在帳號裡，換電腦也看得到。</p>
-      <button class="student-dialog-more" type="button" aria-expanded="false" aria-controls="studentPasswordForm">用學號或帳號密碼登入</button>
+      <button class="student-dialog-more" type="button" aria-expanded="false" aria-controls="studentPasswordForm">學號或帳號密碼登入</button>
       <form class="student-dialog-form" id="studentPasswordForm" method="post" hidden>
-        <label>帳號<input name="username" type="text" maxlength="254" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="學號、信箱或教師帳號" required></label>
-        <label>密碼<span class="student-password-wrap"><input name="password" type="password" maxlength="128" autocomplete="current-password" placeholder="請輸入密碼" required><button class="student-password-toggle" type="button" aria-label="顯示密碼" aria-pressed="false">${EYE}</button></span></label>
+        <input name="username" type="text" maxlength="254" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="學號、信箱或教師帳號" aria-label="帳號" required>
+        <span class="student-password-wrap"><input name="password" type="password" maxlength="128" autocomplete="current-password" placeholder="密碼" aria-label="密碼" required><button class="student-password-toggle" type="button" aria-label="顯示密碼" aria-pressed="false">${EYE}</button></span>
         <button class="student-dialog-submit" type="submit">登入</button>
       </form>
       <p class="student-dialog-error" role="alert" hidden></p>
     </section>
     <section class="student-dialog-register" hidden>
-      <h2 tabindex="-1">完成註冊</h2>
-      <p class="student-dialog-hint student-google-account"></p>
+      <header class="student-dialog-head"><h2 tabindex="-1">完成註冊</h2><p class="student-google-account"></p></header>
       <form class="student-dialog-form" method="post" novalidate>
         <label>姓名<input name="name" type="text" maxlength="50" autocomplete="name" placeholder="你的姓名" required></label>
         <div class="student-register-school">
           <label>縣市<select name="county" required><option value="">載入中…</option></select></label>
           <label>學校<select name="school" required disabled><option value="">請先選縣市</option></select></label>
         </div>
-        <label class="student-contact-check"><input name="updates" type="checkbox"><span>我想要收到升學相關資訊</span></label>
-        <label class="student-contact-check"><input name="consent" type="checkbox" required><span>我同意<button class="student-contact-notice-toggle" type="button" aria-expanded="false">蒐集說明</button><em>（必勾）</em></span></label>
+        <div class="student-dialog-checks">
+          <label class="student-contact-check"><input name="updates" type="checkbox"><span>接收升學相關資訊</span></label>
+          <label class="student-contact-check"><input name="consent" type="checkbox" required><span>同意<button class="student-contact-notice-toggle" type="button" aria-expanded="false">蒐集說明</button><em>必勾</em></span></label>
+        </div>
         <div class="student-contact-notice" hidden></div>
         <p class="student-dialog-error" role="alert" hidden></p>
         <button class="student-dialog-submit" type="submit">完成註冊</button>
       </form>
-      <p class="student-dialog-switch">已經有林口康橋學號帳號？<button class="student-google-cancel" type="button">改用學號登入</button></p>
+      <p class="student-dialog-foot">有林口康橋學號帳號？<button class="student-google-cancel" type="button">改用學號登入</button></p>
     </section>
     <section class="student-dialog-account" hidden>
-      <h2 tabindex="-1">帳號</h2>
-      <p class="student-dialog-name"></p>
+      <header class="student-dialog-head student-dialog-profile"><span class="student-dialog-avatar" aria-hidden="true"></span><div><h2 tabindex="-1" class="student-dialog-name">帳號</h2><p class="student-dialog-role"></p></div></header>
       <dl></dl>
       <p class="student-dialog-error" role="alert" hidden></p>
       <button class="student-dialog-google student-dialog-link" type="button" hidden>${GOOGLE}<span>連結 Google 帳號</span></button>
-      <div class="student-dialog-actions">
-        <a class="student-dialog-teacher" href="#" hidden>進入教師後台</a>
-        <button class="student-dialog-logout" type="button">登出</button>
-      </div>
+      <a class="student-dialog-teacher" href="#" hidden>進入教師後台</a>
+      <button class="student-dialog-logout" type="button">登出</button>
     </section>`;
   document.body.append(dialog);
   const query = selector => dialog.querySelector(selector);
@@ -297,35 +293,36 @@
     account.hidden = !(student || teacher);
     // 提示訊息放在目前畫面的標題下方。
     const visible = [login, register, account].find(section => !section.hidden);
-    if (visible && status.previousElementSibling !== visible.querySelector("h2")) visible.querySelector("h2").after(status);
+    const head = visible?.querySelector(".student-dialog-head");
+    if (head && status.previousElementSibling !== head) head.after(status);
     guest.hidden = !auth.entryPending;
-    query(".student-dialog-guest-hint").hidden = !auth.entryPending;
     linkButton.hidden = !student || Boolean(student.google) || student.needsEmailBinding || typeof auth.startGoogleLink !== "function";
     const teacherLink = query(".student-dialog-teacher");
     teacherLink.hidden = !teacher;
     teacherLink.href = teacherUrl.href;
-    if (teacher) {
-      query(".student-dialog-name").textContent = teacher.name;
-      const list = query("dl");
+    const person = student || teacher;
+    if (person) {
+      query(".student-dialog-name").textContent = person.name;
+      query(".student-dialog-avatar").textContent = String(person.name || "?").trim().slice(0, 1);
+      query(".student-dialog-role").textContent = teacher ? (teacher.canManageAccounts ? "網站管理者" : "教師") : student.schoolName || (student.accountType === "member" ? "會員" : "");
+    }
+    const list = query("dl");
+    const addRow = (label, text) => {
       const row = document.createElement("div");
       const term = document.createElement("dt"), value = document.createElement("dd");
-      term.textContent = "身分"; value.textContent = teacher.canManageAccounts ? "網站管理者" : "教師";
-      row.append(term, value); list.replaceChildren(row);
+      term.textContent = label; value.textContent = text || "—";
+      row.append(term, value); list.append(row);
+    };
+    if (teacher) {
+      list.replaceChildren();
+      if (teacher.email) addRow("Google 帳號", teacher.email);
       teacherLink.hidden = onTeacherPage();
     }
     if (student) {
-      query(".student-dialog-name").textContent = student.name;
-      const list = query("dl");
       list.replaceChildren();
-      const school = [student.county, student.schoolName].filter(Boolean).join("／");
-      const rows = student.accountType === "member"
-        ? [["學校", school]]
-        : [["學號", student.studentId], ["學校", school], ["班級", [student.originalClass, student.originalSeatNumber && student.originalSeatNumber + " 號"].filter(Boolean).join(" ")]];
-      for (const [label, text] of rows) {
-        const row = document.createElement("div");
-        const term = document.createElement("dt"), value = document.createElement("dd");
-        term.textContent = label; value.textContent = text || "—";
-        row.append(term, value); list.append(row);
+      if (student.accountType !== "member") {
+        addRow("學號", student.studentId);
+        addRow("班級", [student.originalClass, student.originalSeatNumber && student.originalSeatNumber + " 號"].filter(Boolean).join(" "));
       }
       renderContact(list, student);
     }

@@ -20,10 +20,18 @@
     const url = String(config.supabaseUrl || '').replace(/\/$/, '');
     const enabled = config.enabled === true && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && publicKeyValid(config.publishableKey);
     const key = (teacher ? 'yuhsin-teacher-session:' : 'yuhsin-student-session:') + new URL(enabled ? url : 'https://disabled.invalid').hostname;
-    const pkceKey = key + ':pkce';
-    let tokens = null, current = null, refreshPromise = null, pending = null;
+    // 學生與教師共用同一個 Google 暫存驗證碼：回到網站時一律由學生端換憑證，是教師就轉交教師端。
+    const pkceKey = 'yuhsin-oauth-pkce:' + new URL(enabled ? url : 'https://disabled.invalid').hostname;
+    let tokens = null, current = null, refreshPromise = null, pending = null, handoff = null;
     try { const saved = JSON.parse(storage?.getItem(key) || 'null'); if (saved?.access_token && saved?.refresh_token) tokens = saved; } catch {}
     function clear() { tokens = null; current = null; pending = null; try { storage?.removeItem(key); } catch {} }
+    // 已連結的 Google 帳號信箱（沒有連結時為空字串）。
+    function googleOf(user) {
+      const identity = (Array.isArray(user.identities) ? user.identities : []).find(item => item?.provider === 'google');
+      if (identity) return String(identity.identity_data?.email || identity.email || user.email || '');
+      const providers = [...(Array.isArray(user.app_metadata?.providers) ? user.app_metadata.providers : []), user.app_metadata?.provider];
+      return providers.includes('google') ? String(user.email || '') : '';
+    }
     function save(data) {
       if (typeof data.access_token !== 'string' || typeof data.refresh_token !== 'string' || !data.access_token || !data.refresh_token) throw new Error('登入服務回覆不完整，請稍後再試。');
       tokens = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Number(data.expires_at) || Math.floor(now() / 1000) + Number(data.expires_in || 3600) };
@@ -79,7 +87,11 @@
         const rows = await request('/rest/v1/teacher_access?' + query, { token: tokens.access_token });
         const access = Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
         if (!access?.active || access.id !== user.id) throw Object.assign(new Error('此帳號沒有教師權限，請聯絡管理者。'), { status: 403 });
-        current = { id: access.id, name: access.name, role: 'teacher', allGroups: access.all_groups, teachingGroups: access.teaching_groups || [], canManageAccounts: access.can_manage_accounts === true };
+        const google = googleOf(user);
+        // 教師也要連結 Google；連結完成後信箱改為 Google 信箱，教師帳號＋密碼停用。
+        const linked = Boolean(google) && !/\.invalid$/i.test(String(user.email || ''));
+        current = { id: access.id, name: access.name, role: 'teacher', allGroups: access.all_groups, teachingGroups: access.teaching_groups || [], canManageAccounts: access.can_manage_accounts === true,
+          google, email: linked ? String(user.email || '') : '', needsGoogleLink: !linked };
         return current;
       }
       const query = new URLSearchParams({ select: 'id,student_id,name,teaching_group,original_class,original_seat_number,active,account_type,county,school_name,login_email_bound_at', id: 'eq.' + user.id, limit: '1' });
@@ -87,6 +99,16 @@
       const student = Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
       // 第一次用 Google 登入：Auth 已建立帳號，但還沒有會員資料，請使用者補填學校並同意蒐集說明。
       const providers = [...(Array.isArray(user.app_metadata?.providers) ? user.app_metadata.providers : []), user.app_metadata?.provider].filter(Boolean);
+      // 用 Google 登入的是教師：把憑證交給教師端（student-auth.js 取走後改由教師端保存）。
+      if (!student && providers.includes('google')) {
+        const access = await request('/rest/v1/teacher_access?' + new URLSearchParams({ select: 'id', id: 'eq.' + user.id, limit: '1' }), { token: tokens.access_token }).catch(() => null);
+        if (Array.isArray(access) && access.length === 1) {
+          const moving = { ...tokens };
+          clear();
+          handoff = moving;
+          return null;
+        }
+      }
       if (!student && providers.some(name => name !== 'email')) {
         current = null;
         pending = { email: String(user.email || ''), name: String(user.user_metadata?.full_name || user.user_metadata?.name || '').trim().slice(0, 50) };
@@ -97,8 +119,7 @@
       // 名單學生（學號帳號）尚未綁定登入信箱時，登入後必須先綁定。
       const bound = student.account_type === 'member' || Boolean(student.login_email_bound_at);
       // 已連結的 Google 帳號信箱（沒有連結時為空字串）。
-      const googleIdentity = (Array.isArray(user.identities) ? user.identities : []).find(item => item?.provider === 'google');
-      const google = googleIdentity ? String(googleIdentity.identity_data?.email || googleIdentity.email || user.email || '') : providers.includes('google') ? String(user.email || '') : '';
+      const google = googleOf(user);
       current = { id: student.id, studentId: student.student_id || '', name: student.name, teachingGroup: student.teaching_group, originalClass: student.original_class, originalSeatNumber: student.original_seat_number,
         accountType: student.account_type === 'member' ? 'member' : 'roster', county: student.county || '', schoolName: student.school_name || '',
         email: bound ? String(user.email || '') : '', needsEmailBinding: !bound, google, role: 'student' };
@@ -118,6 +139,14 @@
       get current() { return current; },
       // 用 Google 第一次登入、還沒補填學校與同意的帳號：{ email, name }；其他情況為 null。
       get pendingSignup() { return pending; },
+      // 教師用 Google 登入後由學生端換到的憑證：取一次就清掉。
+      takeTeacherHandoff() { const value = handoff; handoff = null; return value; },
+      // 教師端接手學生端換到的憑證。
+      async adopt(data) {
+        if (!teacher) throw new Error('只有教師端可以接手登入。');
+        save(data);
+        try { return await profile(); } catch (error) { clear(); throw error; }
+      },
       async session() {
         if (!enabled || !tokens) return null;
         try {
@@ -157,7 +186,6 @@
       // 已登入的帳號連結 Google（Supabase 的手動連結，需在 Auth 開啟 Allow manual linking）。
       // 回傳要前往的 Google 網址；回到網站時一樣帶 ?code=，用 finishOAuth 換回同一個帳號的登入憑證。
       async linkUrl(provider, redirectTo) {
-        if (teacher) throw new Error('教師帳號不能連結 Google。');
         if (!tokens || !current) throw new Error('請先登入帳號。');
         if (!/^[a-z]+$/.test(provider || '')) throw new Error('不支援這種登入方式。');
         if (!cryptoApi?.subtle || !cryptoApi.getRandomValues) throw new Error('這個瀏覽器不支援 Google 登入，請更新瀏覽器。');
@@ -177,8 +205,21 @@
         return data.url;
       },
       // 名單學生連結 Google 後：以 Google 信箱完成綁定（之後用 Google 登入，學號不能再登入）。
-      async completeGoogleLink({ wantsUpdates, consentVersion }) {
-        if (teacher || !current?.needsEmailBinding) throw new Error('這個帳號不需要綁定。');
+      async completeGoogleLink({ wantsUpdates, consentVersion } = {}) {
+        if (teacher) {
+          if (!current?.needsGoogleLink) throw new Error('這個帳號已經連結 Google。');
+          if (!current.google) throw new Error('還沒有連結 Google 帳號，請再按一次「連結 Google 帳號」。');
+          try { await authorized('/rest/v1/rpc/teacher_link_google', { body: {} }); }
+          catch (error) {
+            if (error.status === 409) throw new Error('這個 Google 信箱已經是另一個帳號在用，請換一個 Google 帳號或聯絡網站管理者。');
+            if (error.status === 404) throw new Error('Google 連結功能尚未開放，請稍後再試。');
+            if (error.status === 400) throw new Error('Google 連結沒有完成，請再按一次「連結 Google 帳號」。');
+            throw error;
+          }
+          await profile();
+          return { email: current?.email || '' };
+        }
+        if (!current?.needsEmailBinding) throw new Error('這個帳號不需要綁定。');
         if (!current.google) throw new Error('還沒有連結 Google 帳號，請再按一次「連結 Google 帳號」。');
         if (!/^\d{4}-\d{2}-\d{2}$/.test(consentVersion || '')) throw Object.assign(new Error('請勾選同意蒐集說明。'), { field: 'consent' });
         let rows;

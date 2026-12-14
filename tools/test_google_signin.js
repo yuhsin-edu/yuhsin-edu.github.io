@@ -33,7 +33,7 @@ async function main() {
   assert.equal(href.searchParams.get('provider'), 'google');
   assert.equal(href.searchParams.get('redirect_to'), 'https://yuhsin-edu.github.io/');
   assert.equal(href.searchParams.get('code_challenge_method'), 's256');
-  const verifier = saved.getItem('yuhsin-student-session:abcdefghijklmnopqrst.supabase.co:pkce');
+  const verifier = saved.getItem('yuhsin-oauth-pkce:abcdefghijklmnopqrst.supabase.co');
   assert.ok(verifier && verifier.length >= 43, 'verifier is stored for this tab');
   assert.equal(href.searchParams.get('code_challenge'), crypto.createHash('sha256').update(verifier).digest('base64url'));
   assert.ok(!href.href.includes(verifier), 'the verifier never leaves the browser');
@@ -73,7 +73,7 @@ async function main() {
   await cancel.discardSignup();
   assert.ok(calls.some(call => call.target.endsWith('/rpc/member_discard_oauth_signup')));
   assert.equal(cancel.pendingSignup, null);
-  assert.equal(saved.data.size, 0, 'tokens are cleared');
+  assert.ok(![...saved.data.keys()].some(name => name.startsWith('yuhsin-student-session:')), 'tokens are cleared');
 
   // 5. 別人轉傳的 ?code=（這個分頁沒有 verifier）不能登入；教師帳號不能用 Google。
   const stranger = createClient({ config, storage: storage(), fetcher: async () => { throw Error('Must not call'); } });
@@ -114,7 +114,7 @@ async function main() {
   assert.equal(authorize.searchParams.get('skip_http_redirect'), 'true');
   assert.equal(authorize.searchParams.get('code_challenge_method'), 's256');
   assert.equal(linkCalls.find(call => call.target.includes('/identities/authorize')).options.headers.Authorization, 'Bearer access-fixture', 'linking needs the signed-in token');
-  const linkVerifier = linkStore.getItem('yuhsin-student-session:abcdefghijklmnopqrst.supabase.co:pkce');
+  const linkVerifier = linkStore.getItem('yuhsin-oauth-pkce:abcdefghijklmnopqrst.supabase.co');
   assert.equal(authorize.searchParams.get('code_challenge'), crypto.createHash('sha256').update(linkVerifier).digest('base64url'));
   const back = await student.finishOAuth('code-fixture');
   assert.equal(back.id, 'roster-fixture', 'linking returns to the same roster account');
@@ -132,21 +132,61 @@ async function main() {
   await off.login('ZZ00001', 'ZZ00001');
   await assert.rejects(off.linkUrl('google', 'https://yuhsin-edu.github.io/'), /尚未開啟/);
   assert.equal(off.hasOAuthPending(), false);
-  await assert.rejects(createClient({ config: { ...config, accountType: 'teacher' }, storage: storage(), fetcher }).linkUrl('google', 'https://yuhsin-edu.github.io/'), /教師帳號/);
 
-  // 8. 網頁：首頁有 Google 回來的處理；登入視窗有按鈕；Supabase 只允許導回首頁，所以 redirect 固定在網站根目錄。
+  // 8. 教師：登入後連結 Google；連結完成後才算完成（之後教師帳號＋密碼停用）。用 Google 登入的教師由學生端轉交教師端。
+  const shared = storage();
+  let teacherLinked = false, teacherGoogle = false, teacherCalls = [];
+  const teacherUser = () => ({ id: 'teacher-fixture', email: teacherLinked ? 'teach@gmail.example' : 'tt00001@teacher.invalid', app_metadata: { provider: 'email', providers: teacherGoogle ? ['email', 'google'] : ['email'] },
+    identities: [{ provider: 'email', identity_data: {} }, ...(teacherGoogle ? [{ provider: 'google', identity_data: { email: 'teach@gmail.example' } }] : [])] });
+  const teacherFetcher = async (target, options) => {
+    teacherCalls.push({ target, options });
+    if (target.includes('grant_type=password')) return result(token);
+    if (target.includes('/identities/authorize?')) return result({ url: 'https://accounts.google.example/link' });
+    if (target.includes('grant_type=pkce')) { teacherGoogle = true; return result(token); }
+    if (target.endsWith('/auth/v1/user')) return result(teacherUser());
+    if (target.includes('/rest/v1/teacher_access?')) return result([{ id: 'teacher-fixture', name: '虛構老師', active: true, all_groups: true, teaching_groups: [], can_manage_accounts: false }]);
+    if (target.includes('/rest/v1/students?')) return result([]);
+    if (target.endsWith('/rpc/teacher_link_google')) { teacherLinked = true; return result('teach@gmail.example'); }
+    throw Error('Unexpected endpoint ' + target);
+  };
+  const teacherSide = createClient({ config: { ...config, accountType: 'teacher' }, storage: shared, fetcher: teacherFetcher });
+  const signedIn = await teacherSide.login('TT00001', 'secret');
+  assert.equal(signedIn.needsGoogleLink, true, 'teachers are asked to link Google');
+  assert.equal(await teacherSide.linkUrl('google', 'https://yuhsin-edu.github.io/'), 'https://accounts.google.example/link');
+  assert.ok(shared.getItem('yuhsin-oauth-pkce:abcdefghijklmnopqrst.supabase.co'), 'teacher link uses the shared verifier');
+  // 回到網站：一律由學生端換憑證；是教師就轉交。
+  const studentSide = createClient({ config, storage: shared, fetcher: teacherFetcher });
+  assert.equal(await studentSide.finishOAuth('code-fixture'), null);
+  assert.equal(studentSide.pendingSignup, null, 'a teacher is never treated as a new member');
+  const moving = studentSide.takeTeacherHandoff();
+  assert.equal(moving.access_token, 'access-fixture');
+  assert.equal(studentSide.takeTeacherHandoff(), null, 'handoff is single use');
+  assert.ok(![...shared.data.keys()].some(name => name.startsWith('yuhsin-student-session:')), 'student side keeps no teacher tokens');
+  const adopted = await teacherSide.adopt(moving);
+  assert.equal(adopted.google, 'teach@gmail.example');
+  assert.equal(adopted.needsGoogleLink, true, 'linking is not finished until the database step runs');
+  const finished = await teacherSide.completeGoogleLink();
+  assert.ok(teacherCalls.some(call => call.target.endsWith('/rpc/teacher_link_google')));
+  assert.equal(finished.email, 'teach@gmail.example');
+  assert.equal(teacherSide.current.needsGoogleLink, false);
+  await assert.rejects(teacherSide.completeGoogleLink(), /已經連結/);
+  await assert.rejects(createClient({ config, storage: storage(), fetcher }).adopt(token), /只有教師端/);
+
+  // 9. 網頁：首頁有 Google 回來的處理；登入視窗有按鈕；Supabase 只允許導回首頁，所以 redirect 固定在網站根目錄。
   const auth = fs.readFileSync(path.join(__dirname, '../site/student-auth.js'), 'utf8');
   assert.match(auth, /searchParams\.get\("code"\)/);
   assert.match(auth, /oauthUrl\("google", new URL\("\.\/", base\)\.href\)/);
   const dialog = fs.readFileSync(path.join(__dirname, '../site/student-login-dialog.js'), 'utf8');
   assert.match(dialog, /用 Google 登入/);
   assert.match(dialog, /完成註冊/);
-  assert.match(dialog, /用學號或帳號密碼登入/);
+  assert.match(dialog, /學號或帳號密碼登入/);
   assert.doesNotMatch(dialog, /client\.signUp\(/, 'email-and-password sign-up is no longer offered');
-  assert.match(auth, /client\.linkUrl\("google"/);
+  assert.match(auth, /linker\.linkUrl\("google"/);
   const contact = fs.readFileSync(path.join(__dirname, '../site/student-contact.js'), 'utf8');
   assert.match(contact, /連結 Google 帳號/);
   assert.match(contact, /completeGoogleLink/);
+  assert.match(contact, /openTeacherLink/);
+  assert.match(auth, /takeTeacherHandoff/);
   const version = auth.match(/student-login-dialog\.js\?v=([^"]+)"/)[1];
   assert.notEqual(version, '20261214-google', 'dialog script version was bumped so browsers load the new dialog');
   // 每個載入登入模組的頁面都用同一版，避免瀏覽器混用新舊檔案。
@@ -156,9 +196,11 @@ async function main() {
   }
   const link = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261215100000_link_google.sql'), 'utf8');
   assert.match(link, /revoke all on function public\.student_link_google\(boolean, text\) from public, anon;/);
+  assert.match(link, /revoke all on function public\.teacher_link_google\(\) from public, anon;/);
+  assert.equal((link.match(/encrypted_password = null/g) || []).length, 2, 'linking clears the old password for students and teachers');
   const migration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261214150000_google_signin.sql'), 'utf8');
   assert.match(migration, /member_complete_oauth_signup/);
   assert.match(migration, /revoke all on function public\.member_discard_oauth_signup\(\) from public, anon;/);
-  console.log('Google sign-in: PKCE URL and single-use verifier, code exchange, first-login sign-up completion, cancel, roster Google linking, forwarded-code rejection and teacher exclusion passed.');
+  console.log('Google sign-in: PKCE URL and single-use verifier, code exchange, first-login sign-up completion, cancel, roster and teacher Google linking, teacher handoff, forwarded-code rejection and teacher exclusion passed.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
