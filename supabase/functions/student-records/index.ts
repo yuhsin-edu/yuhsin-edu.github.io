@@ -4,7 +4,7 @@ async function catalog(){
   if(cachedCatalog&&Date.now()<catalogUntil)return cachedCatalog;
   // 先讀新網址；網站搬家完成前新網址還沒有檔案，就退回舊網址。
   let response:Response|null=null;
-  for(const url of ['https://yuhsin.github.io/data/student-sync-catalog.json','https://ck1020974.github.io/admitpath-tw/data/student-sync-catalog.json']){
+  for(const url of ['https://yuhsin-edu.github.io/data/student-sync-catalog.json','https://ck1020974.github.io/admitpath-tw/data/student-sync-catalog.json']){
     try{response=await fetch(url,{signal:AbortSignal.timeout(15000)});}catch{response=null;}
     if(response?.ok&&/json/.test(response.headers.get('content-type')||''))break;
     response=null;

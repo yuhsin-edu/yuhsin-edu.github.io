@@ -59,18 +59,22 @@ jobs:
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::缺少 SUPABASE_ACCESS_TOKEN secret"; exit 1; fi
           for name in $FUNCTIONS; do
             case "$name" in student-access|student-records|roster-import|teacher-provision) ;; *) echo "::error::未知的函式 $name"; exit 1;; esac
-            supabase functions deploy "$name" --project-ref "$PROJECT_REF" --workdir work/fn-deploy --use-api
+            supabase functions deploy "$name" --project-ref "$PROJECT_REF" --workdir work/fn-deploy --use-api --yes
           done
       - name: Check allowed site addresses
         # 確認新舊網址都能呼叫學生後端（瀏覽器的跨網域預檢）。
         run: |
           for fn in $FUNCTIONS; do
             case "$fn" in student-access|student-records) ;; *) continue;; esac
-            for origin in https://yuhsin.github.io https://ck1020974.github.io; do
+            for origin in https://yuhsin-edu.github.io https://ck1020974.github.io; do
               got=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H "Origin: $origin" "https://$PROJECT_REF.supabase.co/functions/v1/$fn")
               echo "$fn $origin → $got"
               [ "$got" = "204" ] || [ "$got" = "200" ] || { echo "::error::$fn 不接受 $origin"; exit 1; }
             done
+            # 別人的網址必須被拒絕。
+            got=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H "Origin: https://yuhsin.github.io" "https://$PROJECT_REF.supabase.co/functions/v1/$fn")
+            echo "$fn https://yuhsin.github.io（應拒絕）→ $got"
+            [ "$got" = "403" ] || { echo "::error::$fn 不應接受 https://yuhsin.github.io"; exit 1; }
           done
         env:
           FUNCTIONS: ${{ inputs.functions }}

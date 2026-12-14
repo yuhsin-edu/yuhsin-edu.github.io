@@ -22,5 +22,6 @@ assert.equal((await request({action:'tracking',operationId:attempt,changes:[{rec
 assert.equal((await request({action:'tracking',operationId:attempt,changes:[{recordId:'record-fixture',removed:false,revision:0,school:'forged'}]})).status,200);assert.equal(rpcArgs.changes_value[0].school,'學校');
 profileAllowed=false;assert.equal((await request({action:'assessment-start',attemptId:attempt,source:'live'})).status,403);
 assert.equal((await handler(new Request('https://fixture.invalid',{method:'OPTIONS',headers:{Origin:'https://example.org'}}))).status,403);
-for(const site of ['https://yuhsin.github.io','https://ck1020974.github.io']){const r=await handler(new Request('https://fixture.invalid',{method:'OPTIONS',headers:{Origin:site}}));assert.equal(r.status,204);assert.equal(r.headers.get('Access-Control-Allow-Origin'),site);}
+assert.equal((await handler(new Request('https://fixture.invalid',{method:'OPTIONS',headers:{Origin:'https://yuhsin.github.io'}}))).status,403);
+for(const site of ['https://yuhsin-edu.github.io','https://ck1020974.github.io']){const r=await handler(new Request('https://fixture.invalid',{method:'OPTIONS',headers:{Origin:site}}));assert.equal(r.status,204);assert.equal(r.headers.get('Access-Control-Allow-Origin'),site);}
 console.log('Student records: server scoring, invalid/incomplete rejection, verified owner, canonical tracking labels, teacher write denial and origin restrictions passed.');
