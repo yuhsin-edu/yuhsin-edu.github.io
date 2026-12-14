@@ -29,5 +29,6 @@ console.log('Student Edge Function: origin restriction, CORS, server-side rate l
 {
   const { readFileSync } = await import('node:fs');
   const entry = readFileSync(new URL('../supabase/functions/student-access/index.ts', import.meta.url), 'utf8');
-  for (const site of ['https://yuhsin.github.io', 'https://ck1020974.github.io']) assert.ok(entry.includes(`'${site}'`), `student-access allows ${site}`);
+  for (const site of ['https://yuhsin-edu.github.io', 'https://ck1020974.github.io']) assert.ok(entry.includes(`'${site}'`), `student-access allows ${site}`);
+  assert.ok(!entry.includes("'https://yuhsin.github.io'"), 'yuhsin.github.io 不是本站，不能允許');
 }

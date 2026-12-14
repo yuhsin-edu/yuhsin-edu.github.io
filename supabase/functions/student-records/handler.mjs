@@ -14,8 +14,8 @@ export function validatedAssessment(raw,engine){
 }
 export function createRecordsHandler({projectUrl,publicKey,serviceKey,engine,bankVersion,catalog,fetcher=fetch,cryptoApi=crypto}){
   const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
-  // 新網址 yuhsin.github.io；舊網址保留一段時間，還開著舊分頁的使用者仍可同步。
-  const allowed=new Set(['https://yuhsin.github.io','https://ck1020974.github.io']);
+  // 新網址 yuhsin-edu.github.io；舊網址保留一段時間，還開著舊分頁的使用者仍可同步。
+  const allowed=new Set(['https://yuhsin-edu.github.io','https://ck1020974.github.io']);
   return async request=>{
     const origin=request.headers.get('origin')||'';
     const headers={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'};

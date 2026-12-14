@@ -66,11 +66,15 @@ jobs:
         run: |
           for fn in $FUNCTIONS; do
             case "$fn" in student-access|student-records) ;; *) continue;; esac
-            for origin in https://yuhsin.github.io https://ck1020974.github.io; do
+            for origin in https://yuhsin-edu.github.io https://ck1020974.github.io; do
               got=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H "Origin: $origin" "https://$PROJECT_REF.supabase.co/functions/v1/$fn")
               echo "$fn $origin → $got"
               [ "$got" = "204" ] || [ "$got" = "200" ] || { echo "::error::$fn 不接受 $origin"; exit 1; }
             done
+            # 別人的網址必須被拒絕。
+            got=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS -H "Origin: https://yuhsin.github.io" "https://$PROJECT_REF.supabase.co/functions/v1/$fn")
+            echo "$fn https://yuhsin.github.io（應拒絕）→ $got"
+            [ "$got" = "403" ] || { echo "::error::$fn 不應接受 https://yuhsin.github.io"; exit 1; }
           done
         env:
           FUNCTIONS: ${{ inputs.functions }}
