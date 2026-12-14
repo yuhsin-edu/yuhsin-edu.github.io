@@ -4,7 +4,7 @@
 
 ## 網站入口
 
-[直接開啟 YUHSIN](https://yuhsin.github.io/)
+[直接開啟 YUHSIN](https://yuhsin-edu.github.io/)
 
 ## 本機預覽
 

@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('../site/usage.js'), 'utf8');
 async function test() {
   const element = { textContent: '' }, calls = [];
-  const window = { YUHSIN_USAGE_CONFIG: { goatcounterCode: 'yuhsin', visitorStartDate: '2026-10-27' }, location: { hostname: 'yuhsin.github.io' },
+  const window = { YUHSIN_USAGE_CONFIG: { goatcounterCode: 'yuhsin', visitorStartDate: '2026-10-27' }, location: { hostname: 'yuhsin-edu.github.io' },
     document: { getElementById: () => element, createElement: () => ({ dataset: {}, addEventListener() {} }), head: { appendChild() {} } },
     fetch: async (url, options) => { calls.push({ url, options }); return { ok: true, json: async () => ({ count: '1,234' }) }; } };
   vm.runInNewContext(source, { window });

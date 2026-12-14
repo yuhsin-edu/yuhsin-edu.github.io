@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const src=fs.readFileSync(path.join(__dirname,'../site/usage.js'),'utf8');
-function load(config,hostname='yuhsin.github.io'){
+function load(config,hostname='yuhsin-edu.github.io'){
  const added=[];const counted=[];
  const window={YUHSIN_USAGE_CONFIG:config,location:{hostname},document:{createElement:()=>({dataset:{},addEventListener(){} }),head:{appendChild:s=>added.push(s)}}};
  vm.runInNewContext(src,{window,console:{info(){}}});

@@ -7,7 +7,7 @@ const roster=JSON.parse(fs.readFileSync('work/student-login/g11-g12-115-roster.p
 const samples=[...new Map(roster.map(s=>[s.teachingGroup,s])).values()];
 (async()=>{
  for(const s of samples){
-  const client=createClient({config,fetcher:(url,options)=>fetch(url,{...options,headers:{...options.headers,...(url.includes('/functions/')?{Origin:'https://yuhsin.github.io'}:{})}})});
+  const client=createClient({config,fetcher:(url,options)=>fetch(url,{...options,headers:{...options.headers,...(url.includes('/functions/')?{Origin:'https://yuhsin-edu.github.io'}:{})}})});
   try{
    const student=await client.login(s.studentId,s.studentId);
    assert.equal(student.name,s.name);assert.equal(student.teachingGroup,s.teachingGroup);assert.equal(student.originalClass,s.originalClass);assert.equal(student.originalSeatNumber,s.originalSeatNumber);

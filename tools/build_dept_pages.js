@@ -17,7 +17,7 @@ const root = path.resolve(__dirname, '..');
 const siteDir = path.join(root, 'site');
 const dataDir = path.join(siteDir, 'data');
 const outDir = path.join(siteDir, 'dept');
-const SITE_URL = 'https://yuhsin.github.io/';
+const SITE_URL = 'https://yuhsin-edu.github.io/';
 // 校系頁標題與說明依管道寫出學生會搜的字（篩選標準、最低錄取分數…）。
 const CHANNELS = [
   { key: 'personal_application', slug: 'apply', name: '個人申請', short: '個申', topic: '篩選標準與近三年一階門檻',

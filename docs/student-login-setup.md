@@ -15,7 +15,7 @@
 - 資料庫：`public.schools` 為學校表（瀏覽器無權讀取）。`auth.users` 的觸發器 `on_member_signup` 只處理 `user_metadata.account_type = 'member'` 的註冊，驗證姓名、同意版本與學校代碼後建立 `students` 資料列（`account_type = 'member'`、`school_id = 'member'`、`teaching_group = '會員'`、無學號）。`.invalid` 網域不可註冊，避免搶占內部帳號。
 - 會員登入：帳號欄輸入含 `@` 時以信箱登入；否則照舊判斷學號或教師帳號。
 - 教師權限：會員的 `school_id` 是 `member`，不在任何教師範圍內，選了林口康橋也不會出現在教師後台。管理者確認身分後，如要開放給老師，手動把該生 `school_id` 改為 `yuhsin-school` 並設定 `teaching_group`。網站管理者的全站統計會把會員算在「會員」班群。
-- 信箱驗證：專案已開啟 Confirm email。驗證信連結回到 `首頁?verified=1`，網站會清除網址中的憑證、提示「信箱驗證完成，請登入」，不直接採用網址帶來的登入憑證。需在 Supabase Auth → URL Configuration 把 `https://yuhsin.github.io/**` 加入 Redirect URLs。Supabase 內建寄信只寄給專案成員，正式開放前須設定自訂 SMTP（Auth → SMTP Settings），或關閉 Confirm email。
+- 信箱驗證：專案已開啟 Confirm email。驗證信連結回到 `首頁?verified=1`，網站會清除網址中的憑證、提示「信箱驗證完成，請登入」，不直接採用網址帶來的登入憑證。需在 Supabase Auth → URL Configuration 把 `https://yuhsin-edu.github.io/**` 加入 Redirect URLs。Supabase 內建寄信只寄給專案成員，正式開放前須設定自訂 SMTP（Auth → SMTP Settings），或關閉 Confirm email。
 
 ## 名單欄位
 

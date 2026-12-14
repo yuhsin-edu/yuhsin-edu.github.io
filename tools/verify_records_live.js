@@ -4,7 +4,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{createClient}=
 const engine=require('../prototypes/interest-explorer/curiosity/engine');
 const config={...JSON.parse(fs.readFileSync('work/student-login/public-config.json','utf8')),enabled:true};
 const fixture=JSON.parse(fs.readFileSync('work/records-verification/fixture.private.json','utf8'));
-const fetcher=(url,options)=>fetch(url,{...options,headers:{...options.headers,...(url.includes('/functions/')?{Origin:'https://yuhsin.github.io'}:{})}});
+const fetcher=(url,options)=>fetch(url,{...options,headers:{...options.headers,...(url.includes('/functions/')?{Origin:'https://yuhsin-edu.github.io'}:{})}});
 const a=createClient({config,fetcher}),b=createClient({config,fetcher}),teacher=createClient({config:{...config,accountType:'teacher'},fetcher});
 (async()=>{
  try{
@@ -21,7 +21,7 @@ const a=createClient({config,fetcher}),b=createClient({config,fetcher}),teacher=
   assert.equal((await b.readResults(a.current.id)).length,0);
   await assert.rejects(b.syncRecords({action:'assessment-result',...context,snapshot:session.snapshot()},b.current.id),e=>e.status===403);
   await assert.rejects(teacher.syncRecords({action:'assessment-start',...context},teacher.current.id));
-  const catalog=await (await fetch('https://yuhsin.github.io/data/student-sync-catalog.json')).json(),recordId=catalog[0][0],op=crypto.randomUUID();
+  const catalog=await (await fetch('https://yuhsin-edu.github.io/data/student-sync-catalog.json')).json(),recordId=catalog[0][0],op=crypto.randomUUID();
   const track=(removed,revision,operationId=crypto.randomUUID())=>a.syncRecords({action:'tracking',operationId,changes:[{recordId,removed,revision,school:'forged'}]},a.current.id);
   await track(false,0,op);await track(false,0,op);let rows=await teacher.readTracking(a.current.id);assert.equal(rows.length,1);assert.equal(rows[0].revision,1);assert.equal(rows[0].school_name,catalog[0][1]);
   await assert.rejects(track(true,0),e=>e.status===409);await track(true,1);await assert.rejects(track(false,1),e=>e.status===409);await track(false,2);

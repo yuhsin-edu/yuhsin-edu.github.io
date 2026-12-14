@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yuhsin.github.io/sitemap.xml
+Sitemap: https://yuhsin-edu.github.io/sitemap.xml

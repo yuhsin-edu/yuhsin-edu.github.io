@@ -30,7 +30,7 @@ for (const [key, slug] of [['personal_application', 'apply'], ['star_recommendat
   assert.equal(new Set(keys.values()).size, current.length, `${key} 網址重複`);
   for (const record of current) {
     const html = read(`${slug}/${keys.get(record)}/index.html`);
-    assert(html.includes(`<link rel="canonical" href="https://yuhsin.github.io/dept/${slug}/${keys.get(record)}/">`), record.id);
+    assert(html.includes(`<link rel="canonical" href="https://yuhsin-edu.github.io/dept/${slug}/${keys.get(record)}/">`), record.id);
     assert(html.includes('<h1>') && html.includes('class="detail-body dept-detail"'), record.id);
     assert(html.includes(`#workbench?record=${encodeURIComponent(record.id)}`), record.id);
     assert(!/undefined|NaN|\[object Object\]|載入中/.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), `${record.id} 有未處理的值`);

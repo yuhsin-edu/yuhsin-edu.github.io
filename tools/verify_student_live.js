@@ -17,7 +17,7 @@ async function call(path, { token = key, body, origin, method } = {}) {
     assert.equal(badOrigin.status, 403);
     const samples = [students.find(s => s.teachingGroup === '10A'), students.find(s => s.teachingGroup !== '10A')];
     for (const student of samples) {
-      const login = await call('/functions/v1/student-access', { body: { studentId: student.studentId.toLowerCase(), password: student.studentId }, origin: 'https://yuhsin.github.io' });
+      const login = await call('/functions/v1/student-access', { body: { studentId: student.studentId.toLowerCase(), password: student.studentId }, origin: 'https://yuhsin-edu.github.io' });
       assert.equal(login.status, 200, 'Sample login must succeed');
       const token = login.data.access_token;
       sessions.push(token);
