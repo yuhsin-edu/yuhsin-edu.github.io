@@ -58,12 +58,25 @@
   // 會員點開註冊驗證信後會回到「?login=1&verified=1#access_token=…」或「#error=…」。
   // 在網站讀取 # 路由之前先移除這段，不採用網址帶來的登入憑證（避免被他人連結登入成別的帳號），改請會員自行登入。
   let verifyNotice = "";
+  // Google 登入回到首頁時帶 ?code=（PKCE）。先從網址移除，再用這個分頁保存的 verifier 換成登入憑證。
+  let oauthCode = "";
+  try {
+    const landing = new URL(root.location.href);
+    const code = landing.searchParams.get("code");
+    const failed = landing.searchParams.has("error") && (landing.searchParams.has("error_description") || landing.searchParams.has("error_code"));
+    if (code || failed) {
+      if (code) oauthCode = code; else verifyNotice = "Google 登入沒有完成，請再試一次或改用信箱登入。";
+      for (const name of ["code", "error", "error_code", "error_description", "state"]) landing.searchParams.delete(name);
+      if (failed) landing.searchParams.set("login", "1");
+      root.history.replaceState(root.history.state, "", landing.pathname + landing.search + landing.hash);
+    }
+  } catch {}
   try {
     const landing = new URL(root.location.href);
     const fragment = new URLSearchParams(landing.hash.slice(1));
     const fromVerify = landing.searchParams.get("verified") === "1";
     if (fromVerify || fragment.has("access_token") || fragment.has("error_code")) {
-      if (fragment.has("error_code") || fragment.has("error")) verifyNotice = fragment.get("error_code") === "otp_expired" ? "驗證連結已失效，請重新註冊或聯絡管理者。" : "信箱驗證沒有完成，請重新點開驗證信或稍後再試。";
+      if (verifyNotice) { /* Google 登入的訊息優先 */ } else if (fragment.has("error_code") || fragment.has("error")) verifyNotice = fragment.get("error_code") === "otp_expired" ? "驗證連結已失效，請重新註冊或聯絡管理者。" : "信箱驗證沒有完成，請重新點開驗證信或稍後再試。";
       else if (fromVerify || fragment.get("type") === "signup") verifyNotice = "信箱驗證完成，請用註冊信箱與密碼登入。";
       if (fragment.has("access_token") || fragment.has("error_code") || fragment.has("error")) landing.hash = "";
       landing.searchParams.delete("verified");
@@ -73,7 +86,35 @@
   } catch {}
   let sessionStorage; try { sessionStorage = root.sessionStorage; } catch {}
   const client = createClient({ config: root.YUHSIN_STUDENT_AUTH_CONFIG, fetcher: root.fetch.bind(root), origin: root.location.origin, storage: sessionStorage });
-  const ready = client.session();
+  const OAUTH_RETURN_KEY = "yuhsin-oauth-return";
+  // 換到登入憑證後回到按下 Google 登入前的頁面（Supabase 只允許導回首頁）。
+  function returnAfterOAuth() {
+    let target = "";
+    try { target = sessionStorage?.getItem(OAUTH_RETURN_KEY) || ""; sessionStorage?.removeItem(OAUTH_RETURN_KEY); } catch {}
+    if (!target) return false;
+    const next = new URL(safeReturnUrl(target, base));
+    const here = new URL(root.location.href);
+    if (next.pathname + next.search === here.pathname + here.search) {
+      if (next.hash !== here.hash) root.history.replaceState(root.history.state, "", next.pathname + next.search + next.hash);
+      return false;
+    }
+    root.location.replace(next.href);
+    return true;
+  }
+  const ready = oauthCode && client.finishOAuth
+    ? client.finishOAuth(oauthCode)
+      .then(student => { if (returnAfterOAuth()) return new Promise(() => {}); return student; })
+      .catch(error => { verifyNotice = error.message; return client.session(); })
+    : client.session();
+  // 按「用 Google 登入」：記住目前頁面，前往 Google。
+  async function startGoogle() {
+    if (!client.oauthUrl) throw new Error("目前無法使用 Google 登入，請改用信箱登入。");
+    const href = await client.oauthUrl("google", new URL("./", base).href);
+    const here = new URL(root.location.href);
+    here.searchParams.delete("login");
+    try { sessionStorage?.setItem(OAUTH_RETURN_KEY, here.pathname + here.search + here.hash); } catch {}
+    root.location.assign(href);
+  }
   // 教師帳號與學生共用右上角「帳號」入口；教師的登入狀態另外保存。
   let teacherClient = null;
   if (root.YUHSIN_STUDENT_AUTH_CONFIG?.provider === "supabase" && root.YuhsinSupabaseAuth) {
@@ -139,12 +180,12 @@
     if (client.current.role === "teacher") return;
     loadContact().then(contact => contact.check(root.YuhsinStudentAuth)).catch(() => {});
   }
-  root.YuhsinStudentAuth = { client, ready, teacherClient, teacherReady, baseUrl: base.href, safeReturnUrl, renderLinks, entryAllowed, requireEntry, settleEntry, setGuestEntry, carryGuestEntry, loadContact, takeVerifyNotice() { const text = verifyNotice; verifyNotice = ""; return text; }, get entryPending() { return Boolean(entryGate); } };
+  root.YuhsinStudentAuth = { client, ready, startGoogle, teacherClient, teacherReady, baseUrl: base.href, safeReturnUrl, renderLinks, entryAllowed, requireEntry, settleEntry, setGuestEntry, carryGuestEntry, loadContact, takeVerifyNotice() { const text = verifyNotice; verifyNotice = ""; return text; }, get entryPending() { return Boolean(entryGate); } };
   let dialogLoading;
   function openDialog() {
     if (!dialogLoading) dialogLoading = new Promise((resolve, reject) => {
       const entry = root.document.createElement("script");
-      entry.src = new URL("student-login-dialog.js?v=20261211-guest-session", base).href;
+      entry.src = new URL("student-login-dialog.js?v=20261214-google", base).href;
       entry.onload = resolve;
       entry.onerror = () => { entry.remove(); dialogLoading = null; reject(new Error("無法載入登入視窗，請稍後再試。")); };
       root.document.body.append(entry);
@@ -153,6 +194,8 @@
   }
   const boot = () => {
     renderLinks(); ready.then(renderLinks).catch(() => {}); teacherReady.then(renderLinks);
+    // Google 第一次登入、還沒補填學校：打開登入視窗請他完成註冊；Google 登入失敗也打開視窗說明。
+    ready.then(() => { if (client.pendingSignup || (oauthCode && verifyNotice)) openDialog().catch(() => {}); }).catch(() => {});
     root.document.addEventListener("click", event => {
       const link = event.target.closest("[data-student-account]");
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

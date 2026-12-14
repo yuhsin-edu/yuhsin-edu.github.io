@@ -4,6 +4,8 @@
   const auth = window.YuhsinStudentAuth;
   const { client } = auth;
   const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  // Google 標誌（依 Google 登入按鈕規範使用原色）。
+  const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   const dialog = document.createElement("dialog");
   dialog.className = "student-login-dialog";
   dialog.setAttribute("aria-labelledby", "studentDialogTitle");
@@ -12,10 +14,12 @@
     <section class="student-dialog-login">
       <h2 id="studentDialogTitle" tabindex="-1">登入</h2>
       <p class="student-dialog-status" role="status" hidden></p>
+      <button class="student-dialog-google" type="button">${GOOGLE}<span>用 Google 登入</span></button>
+      <p class="student-dialog-or"><span>或用帳號密碼登入</span></p>
       <form class="student-dialog-form" method="post">
         <label>帳號<input name="username" type="text" maxlength="254" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="請輸入信箱" required></label>
         <label>密碼<span class="student-password-wrap"><input name="password" type="password" maxlength="128" autocomplete="current-password" placeholder="請輸入密碼" required><button class="student-password-toggle" type="button" aria-label="顯示密碼" aria-pressed="false">${EYE}</button></span></label>
-        <p class="student-dialog-hint">請用信箱登入。林口康橋同學若還沒綁定信箱，請先用學號登入完成綁定；教師請輸入教師帳號。</p>
+        <p class="student-dialog-hint">請用信箱登入。林口康橋同學若還沒綁定信箱，請先用學號登入完成綁定，綁定 Gmail 後也能用 Google 登入；教師請輸入教師帳號。</p>
         <p class="student-dialog-error" role="alert" hidden></p>
         <div class="student-dialog-pair">
           <button class="student-dialog-submit" type="submit">登入</button>
@@ -27,6 +31,11 @@
     </section>
     <section class="student-dialog-register" hidden>
       <h2 tabindex="-1">註冊會員</h2>
+      <div class="student-register-google">
+        <button class="student-dialog-google" type="button">${GOOGLE}<span>用 Google 註冊</span></button>
+        <p class="student-dialog-or"><span>或用信箱註冊</span></p>
+      </div>
+      <p class="student-dialog-hint student-google-account" hidden></p>
       <form class="student-dialog-form" method="post" novalidate>
         <label>姓名<input name="name" type="text" maxlength="50" autocomplete="name" placeholder="你的姓名" required></label>
         <label>信箱<input name="email" type="email" maxlength="254" autocomplete="email" spellcheck="false" autocapitalize="off" placeholder="name@example.com" required></label>
@@ -38,9 +47,11 @@
         <label class="student-contact-check"><input name="updates" type="checkbox"><span>我想要收到升學相關資訊</span></label>
         <label class="student-contact-check"><input name="consent" type="checkbox" required><span>我同意<button class="student-contact-notice-toggle" type="button" aria-expanded="false">蒐集說明</button><em>（必勾）</em></span></label>
         <div class="student-contact-notice" hidden></div>
+        <p class="student-dialog-hint student-google-roster-hint" hidden>林口康橋同學如果已經有學號帳號，請按「取消」，改用學號登入並綁定這個 Gmail，之後就能用 Google 登入。</p>
         <p class="student-dialog-error" role="alert" hidden></p>
         <div class="student-dialog-pair">
           <button class="student-dialog-alt" type="button" data-view="login">登入</button>
+          <button class="student-dialog-alt student-google-cancel" type="button" hidden>取消</button>
           <button class="student-dialog-submit" type="submit">註冊</button>
         </div>
       </form>
@@ -134,6 +145,21 @@
     if (regSubmit.disabled || !client.enabled || typeof client.signUp !== "function") return;
     message(regError, "");
     const { name, email, password: secret, county, school, updates, consent } = regFields;
+    if (googleMode) {
+      if (!name.value.trim()) return invalid(name, "請填寫姓名。");
+      if (!county.value) return invalid(county, "請選擇縣市。");
+      if (!school.value) return invalid(school, "請選擇學校。");
+      if (!consent.checked) return invalid(consent, "請勾選同意蒐集說明，才能完成註冊。");
+      regSubmit.disabled = true; regSubmit.textContent = "處理中…";
+      try {
+        const module = await loadNotice();
+        await client.completeSignup({ name: name.value, schoolCode: school.value, wantsUpdates: updates.checked, consentVersion: module.VERSION });
+        regForm.reset(); render();
+        if (dialog.open) close();
+      } catch (failure) { invalid({ name, school, consent }[failure.field] || null, failure.message); }
+      finally { regSubmit.disabled = false; regSubmit.textContent = googleMode ? "完成註冊" : "註冊"; }
+      return;
+    }
     if (!name.value.trim()) return invalid(name, "請填寫姓名。");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) return invalid(email, "請輸入正確的信箱。");
     if (secret.value.length < 8) return invalid(secret, "密碼至少需要 8 個字元。");
@@ -160,6 +186,47 @@
       invalid(field, failure.message);
     } finally { regSubmit.disabled = false; regSubmit.textContent = "註冊"; }
   });
+  // 第一次用 Google 登入：沿用註冊表單，只留姓名、縣市學校與同意，信箱與密碼由 Google 帳號代替。
+  let googleMode = false, googlePrefilled = "";
+  const googleAccount = register.querySelector(".student-google-account");
+  const googleCancel = register.querySelector(".student-google-cancel");
+  function setGoogleMode(pending) {
+    const next = Boolean(pending);
+    if (next) {
+      googleAccount.textContent = "Google 帳號：" + (pending.email || "—");
+      if (googlePrefilled !== pending.email) { googlePrefilled = pending.email; regFields.name.value = pending.name || ""; message(regError, ""); }
+      loadSchools(); loadNotice().catch(() => {});
+    }
+    if (next === googleMode) return;
+    googleMode = next;
+    register.querySelector("h2").textContent = next ? "完成 Google 註冊" : "註冊會員";
+    register.querySelector(".student-register-google").hidden = next;
+    googleAccount.hidden = !next;
+    register.querySelector(".student-google-roster-hint").hidden = !next;
+    regFields.email.closest("label").hidden = next;
+    regFields.password.closest("label").hidden = next;
+    regForm.querySelector('[data-view="login"]').hidden = next;
+    googleCancel.hidden = !next;
+    regSubmit.textContent = next ? "完成註冊" : "註冊";
+    if (next) { regForm.hidden = false; regDone.hidden = true; }
+  }
+  googleCancel.addEventListener("click", async () => {
+    if (googleCancel.disabled) return;
+    googleCancel.disabled = regSubmit.disabled = true;
+    message(regError, "");
+    try { await client.discardSignup(); googlePrefilled = ""; regForm.reset(); view = "login"; render(); query("#studentDialogTitle").focus(); }
+    catch (failure) { message(regError, failure.message); }
+    finally { googleCancel.disabled = regSubmit.disabled = false; }
+  });
+  dialog.querySelectorAll(".student-dialog-google").forEach(button => button.addEventListener("click", async () => {
+    if (busy || button.disabled) return;
+    button.disabled = true;
+    const target = button.closest("section").querySelector(".student-dialog-error") || error;
+    message(target, "");
+    try { await auth.startGoogle(); }
+    catch (failure) { message(target, failure.message); button.disabled = false; }
+  }));
+  window.addEventListener("pageshow", event => { if (event.persisted) dialog.querySelectorAll(".student-dialog-google").forEach(button => { button.disabled = false; }); });
   function showView(next) {
     view = next;
     if (next === "register") {
@@ -278,8 +345,10 @@
   function render() {
     const student = client.current;
     const teacher = !student && teacherClient?.current;
-    login.hidden = Boolean(student || teacher) || view !== "login";
-    register.hidden = Boolean(student || teacher) || view !== "register";
+    const pending = !student && !teacher ? client.pendingSignup : null;
+    setGoogleMode(pending);
+    login.hidden = Boolean(student || teacher || pending) || view !== "login";
+    register.hidden = Boolean(student || teacher) || (!pending && view !== "register");
     account.hidden = !(student || teacher);
     guest.hidden = !auth.entryPending;
     query(".student-dialog-guest-hint").hidden = !auth.entryPending;
@@ -401,7 +470,7 @@
     document.documentElement.classList.add("student-dialog-open");
     dialog.showModal();
     // Focus the heading so mobile keyboards do not cover the form on opening.
-    query(client.current || teacherClient?.current ? ".student-dialog-account h2" : "#studentDialogTitle").focus();
+    query(client.current || teacherClient?.current ? ".student-dialog-account h2" : client.pendingSignup ? ".student-dialog-register h2" : "#studentDialogTitle").focus();
     try { await Promise.all([auth.ready, auth.teacherReady]); render(); } catch (failure) { message(error, failure.message); }
   };
 })();

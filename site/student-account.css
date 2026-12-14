@@ -99,3 +99,12 @@ html.student-contact-open { overflow:hidden; }
 .student-register-done strong, .student-bind-done strong { overflow-wrap:anywhere; }
 .student-contact-skip { width:100%; min-height:40px; margin-top:-4px; padding:8px 16px; border:0; background:none; color:#5b6b75; font-size:14px; text-decoration:underline; cursor:pointer; }
 .student-contact-skip:hover { color:#172c38; }
+/* 用 Google 登入：白底灰框、原色 G 標誌（Google 登入按鈕規範）。 */
+.student-dialog-google { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:46px; padding:10px 16px; border:1px solid #bfcec7; border-radius: var(--radius-action, 8px); background:#fff; color:#1f1f1f; font-weight:700!important; }
+.student-dialog-google:hover { background:#f3f6f4; }
+.student-dialog-google:disabled { cursor:default; opacity:.6; }
+.student-dialog-google svg { width:20px; height:20px; flex:none; }
+.student-dialog-or { display:flex; align-items:center; gap:10px; margin:14px 0; color:#687c75; font-size:12px; }
+.student-dialog-or::before, .student-dialog-or::after { content:""; flex:1; border-top:1px solid #dce5e0; }
+.student-google-account { margin:-8px 0 16px; overflow-wrap:anywhere; }
+@media(max-height:560px) { .student-dialog-or { margin:8px 0; } }
