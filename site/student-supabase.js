@@ -96,9 +96,12 @@
       if (!student?.active || student.id !== user.id) throw Object.assign(new Error('帳號暫時無法使用，請聯絡老師。'), { status: 403 });
       // 名單學生（學號帳號）尚未綁定登入信箱時，登入後必須先綁定。
       const bound = student.account_type === 'member' || Boolean(student.login_email_bound_at);
+      // 已連結的 Google 帳號信箱（沒有連結時為空字串）。
+      const googleIdentity = (Array.isArray(user.identities) ? user.identities : []).find(item => item?.provider === 'google');
+      const google = googleIdentity ? String(googleIdentity.identity_data?.email || googleIdentity.email || user.email || '') : providers.includes('google') ? String(user.email || '') : '';
       current = { id: student.id, studentId: student.student_id || '', name: student.name, teachingGroup: student.teaching_group, originalClass: student.original_class, originalSeatNumber: student.original_seat_number,
         accountType: student.account_type === 'member' ? 'member' : 'roster', county: student.county || '', schoolName: student.school_name || '',
-        email: bound ? String(user.email || '') : '', needsEmailBinding: !bound, role: 'student' };
+        email: bound ? String(user.email || '') : '', needsEmailBinding: !bound, google, role: 'student' };
       return current;
     }
     async function authorized(path,options={},expectedOwner){
@@ -150,6 +153,45 @@
         if (storage?.getItem(pkceKey) !== verifier) throw new Error('瀏覽器沒有開放暫存，請關閉無痕模式或改用信箱登入。');
         const query = new URLSearchParams({ provider, redirect_to: redirectTo, code_challenge: await pkceChallenge(cryptoApi, verifier), code_challenge_method: 's256' });
         return url + '/auth/v1/authorize?' + query;
+      },
+      // 已登入的帳號連結 Google（Supabase 的手動連結，需在 Auth 開啟 Allow manual linking）。
+      // 回傳要前往的 Google 網址；回到網站時一樣帶 ?code=，用 finishOAuth 換回同一個帳號的登入憑證。
+      async linkUrl(provider, redirectTo) {
+        if (teacher) throw new Error('教師帳號不能連結 Google。');
+        if (!tokens || !current) throw new Error('請先登入帳號。');
+        if (!/^[a-z]+$/.test(provider || '')) throw new Error('不支援這種登入方式。');
+        if (!cryptoApi?.subtle || !cryptoApi.getRandomValues) throw new Error('這個瀏覽器不支援 Google 登入，請更新瀏覽器。');
+        if (tokens.expires_at * 1000 < now() + 30000) await refresh();
+        const verifier = pkceVerifier(cryptoApi);
+        try { storage?.setItem(pkceKey, verifier); } catch {}
+        if (storage?.getItem(pkceKey) !== verifier) throw new Error('瀏覽器沒有開放暫存，請關閉無痕模式再試。');
+        const query = new URLSearchParams({ provider, redirect_to: redirectTo, code_challenge: await pkceChallenge(cryptoApi, verifier), code_challenge_method: 's256', skip_http_redirect: 'true' });
+        let data;
+        try { data = await request('/auth/v1/user/identities/authorize?' + query, { token: tokens.access_token }); }
+        catch (error) {
+          try { storage?.removeItem(pkceKey); } catch {}
+          if (error.status === 404 || error.status === 422 || error.status === 403) throw Object.assign(new Error('Google 連結功能尚未開啟，請聯絡網站管理者。'), { status: error.status });
+          throw error;
+        }
+        if (typeof data?.url !== 'string' || !data.url.startsWith('https://')) throw new Error('目前無法連結 Google，請稍後再試。');
+        return data.url;
+      },
+      // 名單學生連結 Google 後：以 Google 信箱完成綁定（之後用 Google 登入，學號不能再登入）。
+      async completeGoogleLink({ wantsUpdates, consentVersion }) {
+        if (teacher || !current?.needsEmailBinding) throw new Error('這個帳號不需要綁定。');
+        if (!current.google) throw new Error('還沒有連結 Google 帳號，請再按一次「連結 Google 帳號」。');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(consentVersion || '')) throw Object.assign(new Error('請勾選同意蒐集說明。'), { field: 'consent' });
+        let rows;
+        try { rows = await authorized('/rest/v1/rpc/student_link_google', { body: { updates_value: Boolean(wantsUpdates), consent_value: consentVersion } }); }
+        catch (error) {
+          if (error.status === 409) throw new Error('這個 Google 信箱已經是另一個帳號在用，請換一個 Google 帳號或聯絡網站管理者。');
+          if (error.status === 404) throw new Error('Google 連結功能尚未開放，請稍後再試。');
+          if (error.status === 400) throw new Error('Google 連結沒有完成，請再按一次「連結 Google 帳號」。');
+          throw error;
+        }
+        const row = Array.isArray(rows) ? rows[0] : rows;
+        await profile();
+        return { email: row?.contact_email || current?.email || '', wantsUpdates: Boolean(row?.wants_updates), consentVersion: row?.consent_version || consentVersion, consentAt: row?.consent_at || null };
       },
       hasOAuthPending() { try { return Boolean(storage?.getItem(pkceKey)); } catch { return false; } },
       // Google 回到網站時帶著 ?code=，用這個分頁保存的 verifier 換成登入憑證。

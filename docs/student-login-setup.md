@@ -8,9 +8,11 @@
 
 2026-11-23（下午）：改為一律用信箱登入。原有學生下次以學號登入後，必須綁定信箱（不能略過，只能選「先登出」），可同時設定新密碼（選填，不可與學號相同）。綁定後 Auth 帳號信箱改為學生填的信箱，`login_email_bound_at` 記錄時間，學號登入停用（`lookup_student_login` 只回傳尚未綁定者）。綁定的信箱不寄確認信、直接生效；若學生打錯信箱，需管理者在 Supabase 後台修正該 Auth 帳號信箱與 `students.auth_email`。已綁定帳號在「帳號」視窗顯示「登入信箱」，不能在網站上自行修改。教師帳號不受影響。
 
-## 會員註冊
+2026-12-15：登入整併為「Google 為主」。登入視窗只有一顆「用 Google 登入」，第一次使用會請他補填姓名、縣市學校並同意蒐集說明，就完成註冊（`member_complete_oauth_signup`）。學號、教師帳號與既有信箱密碼收在「用學號或帳號密碼登入」（預設收合，上次用密碼登入的人自動展開）。不再提供信箱＋密碼自行註冊（專案沒有自訂 SMTP，驗證信寄不到學生）；已註冊的信箱會員照常可登入，也可在「帳號」按「連結 Google 帳號」。尚未綁定的名單學生用學號登入後，預設改為「連結 Google 帳號」（Supabase 手動連結，需開啟 Auth → Allow manual linking），回到網站後 `student_link_google` 以 Google 信箱完成綁定，之後學號不能再登入；沒有 Google 帳號的同學可點「改綁信箱」走原本的綁定流程。誤用 Google 建了新帳號的名單學生，在「完成註冊」畫面按「改用學號登入」會刪掉那個空帳號。
 
-- 登入視窗下方「註冊會員」：姓名、信箱、密碼（8–72 字元）、縣市→學校、是否接收升學資訊、同意蒐集說明（與既有信箱說明同一版本）。
+## 會員註冊（2026-12-15 起停用，以下保留作為既有會員的資料說明）
+
+- 原登入視窗下方「註冊會員」：姓名、信箱、密碼（8–72 字元）、縣市→學校、是否接收升學資訊、同意蒐集說明（與既有信箱說明同一版本）。
 - 學校清單來自教育部統計處高級中等學校名錄（`site/data/sources/moe_high_schools_115.csv`，115 學年度 506 所，含普通型、技術型、綜合型、實驗高中與進修學校）。更新學年度時下載新的 `https://stats.moe.gov.tw/files/school/<學年度>/high.csv`，執行 `node tools/build_school_list.js <CSV>`，再到 SQL Editor 執行產生的 `supabase/migrations/20261123100000_school_directory.sql`（可重複執行）。
 - 資料庫：`public.schools` 為學校表（瀏覽器無權讀取）。`auth.users` 的觸發器 `on_member_signup` 只處理 `user_metadata.account_type = 'member'` 的註冊，驗證姓名、同意版本與學校代碼後建立 `students` 資料列（`account_type = 'member'`、`school_id = 'member'`、`teaching_group = '會員'`、無學號）。`.invalid` 網域不可註冊，避免搶占內部帳號。
 - 會員登入：帳號欄輸入含 `@` 時以信箱登入；否則照舊判斷學號或教師帳號。

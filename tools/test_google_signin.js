@@ -85,18 +85,80 @@ async function main() {
   const password = createClient({ config, storage: storage(), fetcher: async target => target.includes('/functions/') ? result(token) : target.endsWith('/auth/v1/user') ? result({ id: 'x', app_metadata: { provider: 'email', providers: ['email'] } }) : result([]) });
   await assert.rejects(password.login('ZZ00001', 'x'), /帳號暫時無法使用/);
 
-  // 7. 網頁：首頁有 Google 回來的處理；登入視窗有按鈕；Supabase 只允許導回首頁，所以 redirect 固定在網站根目錄。
+  // 7. 名單學生連結 Google：帶登入憑證取得 Google 網址，回來後以 Google 信箱完成綁定。
+  const linkStore = storage();
+  let linked = false, linkCalls = [];
+  const roster = () => ({ id: 'roster-fixture', student_id: 'ZZ00001', name: '虛構學生', teaching_group: 'A', original_class: '101', original_seat_number: '01', active: true, account_type: 'roster', county: '新北市', school_name: '虛構高中', login_email_bound_at: linked ? '2026-12-15T00:00:00Z' : null });
+  const rosterUser = () => ({ id: 'roster-fixture', email: linked ? 'link@gmail.example' : 'zz00001@student.invalid', app_metadata: { provider: 'email', providers: linked ? ['email', 'google'] : ['email'] },
+    identities: [{ provider: 'email', identity_data: { email: 'zz00001@student.invalid' } }, ...(linked ? [{ provider: 'google', identity_data: { email: 'link@gmail.example' } }] : [])] });
+  let googleAdded = false;
+  const linkFetcher = async (target, options) => {
+    linkCalls.push({ target, options });
+    if (target.includes('/functions/v1/student-access')) return result(token);
+    if (target.includes('/auth/v1/user/identities/authorize?')) return result({ url: 'https://accounts.google.example/o/oauth2/auth?x=1' });
+    if (target.includes('grant_type=pkce')) { googleAdded = true; return result(token); }
+    if (target.endsWith('/auth/v1/user')) { const user = rosterUser(); if (googleAdded && !linked) { user.app_metadata.providers.push('google'); user.identities.push({ provider: 'google', identity_data: { email: 'link@gmail.example' } }); } return result(user); }
+    if (target.includes('/rest/v1/students?')) return result([roster()]);
+    if (target.endsWith('/rpc/student_link_google')) { linked = true; return result([{ contact_email: 'link@gmail.example', wants_updates: true, consent_version: '2026-10-30', consent_at: '2026-12-15T00:00:00Z' }]); }
+    throw Error('Unexpected endpoint ' + target);
+  };
+  const student = createClient({ config, storage: linkStore, fetcher: linkFetcher });
+  const before = await student.login('ZZ00001', 'ZZ00001');
+  assert.equal(before.needsEmailBinding, true);
+  assert.equal(before.google, '');
+  await assert.rejects(student.completeGoogleLink({ consentVersion: '2026-10-30' }), /還沒有連結 Google/);
+  const linkHref = await student.linkUrl('google', 'https://yuhsin-edu.github.io/');
+  assert.equal(linkHref, 'https://accounts.google.example/o/oauth2/auth?x=1');
+  const authorize = new URL(linkCalls.find(call => call.target.includes('/identities/authorize')).target);
+  assert.equal(authorize.searchParams.get('provider'), 'google');
+  assert.equal(authorize.searchParams.get('skip_http_redirect'), 'true');
+  assert.equal(authorize.searchParams.get('code_challenge_method'), 's256');
+  assert.equal(linkCalls.find(call => call.target.includes('/identities/authorize')).options.headers.Authorization, 'Bearer access-fixture', 'linking needs the signed-in token');
+  const linkVerifier = linkStore.getItem('yuhsin-student-session:abcdefghijklmnopqrst.supabase.co:pkce');
+  assert.equal(authorize.searchParams.get('code_challenge'), crypto.createHash('sha256').update(linkVerifier).digest('base64url'));
+  const back = await student.finishOAuth('code-fixture');
+  assert.equal(back.id, 'roster-fixture', 'linking returns to the same roster account');
+  assert.equal(back.google, 'link@gmail.example');
+  assert.equal(back.needsEmailBinding, true);
+  await assert.rejects(student.completeGoogleLink({ consentVersion: '' }), error => error.field === 'consent');
+  const info = await student.completeGoogleLink({ wantsUpdates: true, consentVersion: '2026-10-30' });
+  assert.deepEqual(JSON.parse(linkCalls.find(call => call.target.endsWith('/rpc/student_link_google')).options.body), { updates_value: true, consent_value: '2026-10-30' });
+  assert.equal(info.email, 'link@gmail.example');
+  assert.equal(student.current.needsEmailBinding, false);
+  assert.equal(student.current.email, 'link@gmail.example');
+  // 連結功能沒開（Supabase 未開啟 manual linking）時給明確訊息，不留下 verifier。
+  const off = createClient({ config, storage: storage(), fetcher: async target => target.includes('/identities/authorize') ? result({ error_code: 'manual_linking_disabled' }, 404) : linkFetcher(target, {}) });
+  linked = false; googleAdded = false;
+  await off.login('ZZ00001', 'ZZ00001');
+  await assert.rejects(off.linkUrl('google', 'https://yuhsin-edu.github.io/'), /尚未開啟/);
+  assert.equal(off.hasOAuthPending(), false);
+  await assert.rejects(createClient({ config: { ...config, accountType: 'teacher' }, storage: storage(), fetcher }).linkUrl('google', 'https://yuhsin-edu.github.io/'), /教師帳號/);
+
+  // 8. 網頁：首頁有 Google 回來的處理；登入視窗有按鈕；Supabase 只允許導回首頁，所以 redirect 固定在網站根目錄。
   const auth = fs.readFileSync(path.join(__dirname, '../site/student-auth.js'), 'utf8');
   assert.match(auth, /searchParams\.get\("code"\)/);
   assert.match(auth, /oauthUrl\("google", new URL\("\.\/", base\)\.href\)/);
   const dialog = fs.readFileSync(path.join(__dirname, '../site/student-login-dialog.js'), 'utf8');
   assert.match(dialog, /用 Google 登入/);
-  assert.match(dialog, /完成 Google 註冊/);
+  assert.match(dialog, /完成註冊/);
+  assert.match(dialog, /用學號或帳號密碼登入/);
+  assert.doesNotMatch(dialog, /client\.signUp\(/, 'email-and-password sign-up is no longer offered');
+  assert.match(auth, /client\.linkUrl\("google"/);
+  const contact = fs.readFileSync(path.join(__dirname, '../site/student-contact.js'), 'utf8');
+  assert.match(contact, /連結 Google 帳號/);
+  assert.match(contact, /completeGoogleLink/);
   const version = auth.match(/student-login-dialog\.js\?v=([^"]+)"/)[1];
-  assert.notEqual(version, '20261211-guest-session', 'dialog script version was bumped so browsers load the new dialog');
+  assert.notEqual(version, '20261214-google', 'dialog script version was bumped so browsers load the new dialog');
+  // 每個載入登入模組的頁面都用同一版，避免瀏覽器混用新舊檔案。
+  for (const page of ['index.html', 'login/index.html', 'teacher/index.html', 'explore/curiosity/index.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '../site', page), 'utf8');
+    for (const name of ['student-auth.js', 'student-supabase.js']) assert.match(html, new RegExp(name.replace('.', '\\.') + '\\?v=20261215-google-link'), page + ' ' + name);
+  }
+  const link = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261215100000_link_google.sql'), 'utf8');
+  assert.match(link, /revoke all on function public\.student_link_google\(boolean, text\) from public, anon;/);
   const migration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261214150000_google_signin.sql'), 'utf8');
   assert.match(migration, /member_complete_oauth_signup/);
   assert.match(migration, /revoke all on function public\.member_discard_oauth_signup\(\) from public, anon;/);
-  console.log('Google sign-in: PKCE URL and single-use verifier, code exchange, first-login sign-up completion, cancel, forwarded-code rejection and teacher exclusion passed.');
+  console.log('Google sign-in: PKCE URL and single-use verifier, code exchange, first-login sign-up completion, cancel, roster Google linking, forwarded-code rejection and teacher exclusion passed.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

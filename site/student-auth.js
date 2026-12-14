@@ -65,7 +65,11 @@
     const code = landing.searchParams.get("code");
     const failed = landing.searchParams.has("error") && (landing.searchParams.has("error_description") || landing.searchParams.has("error_code"));
     if (code || failed) {
-      if (code) oauthCode = code; else verifyNotice = "Google 登入沒有完成，請再試一次或改用信箱登入。";
+      const reason = (landing.searchParams.get("error_code") || "") + " " + (landing.searchParams.get("error_description") || "");
+      if (code) oauthCode = code;
+      else verifyNotice = /identity_already_exists|already linked|identity is already/i.test(reason)
+        ? "這個 Google 帳號已經是另一個帳號在用，請換一個 Google 帳號，或聯絡網站管理者。"
+        : "Google 登入沒有完成，請再試一次。";
       for (const name of ["code", "error", "error_code", "error_description", "state"]) landing.searchParams.delete(name);
       if (failed) landing.searchParams.set("login", "1");
       root.history.replaceState(root.history.state, "", landing.pathname + landing.search + landing.hash);
@@ -87,6 +91,28 @@
   let sessionStorage; try { sessionStorage = root.sessionStorage; } catch {}
   const client = createClient({ config: root.YUHSIN_STUDENT_AUTH_CONFIG, fetcher: root.fetch.bind(root), origin: root.location.origin, storage: sessionStorage });
   const OAUTH_RETURN_KEY = "yuhsin-oauth-return";
+  const LINK_KEY = "yuhsin-google-link";
+  const NOTICE_KEY = "yuhsin-auth-notice";
+  // 換頁前留下的提示（例如「已連結 Google」），回到原頁面後在帳號視窗顯示。
+  let carriedNotice = "";
+  try { carriedNotice = sessionStorage?.getItem(NOTICE_KEY) || ""; sessionStorage?.removeItem(NOTICE_KEY); } catch {}
+  if (carriedNotice && !verifyNotice) verifyNotice = carriedNotice;
+  function takeLink() {
+    let record = null;
+    try { record = JSON.parse(sessionStorage?.getItem(LINK_KEY) || "null"); sessionStorage?.removeItem(LINK_KEY); } catch {}
+    return record && typeof record === "object" ? record : null;
+  }
+  // 連結 Google 回來後：名單學生用 Google 信箱完成綁定；已綁定的帳號只是多一種登入方式。
+  async function finishLink(student) {
+    const record = takeLink();
+    if (!record || !student) return student;
+    if (student.needsEmailBinding) {
+      const info = await client.completeGoogleLink({ wantsUpdates: record.wantsUpdates, consentVersion: record.consentVersion });
+      root.dispatchEvent(new CustomEvent("yuhsin-contact-change", { detail: info }));
+    }
+    verifyNotice = client.current?.google ? "已連結 Google 帳號，之後按「用 Google 登入」就能進來。" : "Google 連結沒有完成，請再試一次。";
+    return client.current;
+  }
   // 換到登入憑證後回到按下 Google 登入前的頁面（Supabase 只允許導回首頁）。
   function returnAfterOAuth() {
     let target = "";
@@ -98,23 +124,40 @@
       if (next.hash !== here.hash) root.history.replaceState(root.history.state, "", next.pathname + next.search + next.hash);
       return false;
     }
+    if (verifyNotice) { try { sessionStorage?.setItem(NOTICE_KEY, verifyNotice); } catch {} }
     root.location.replace(next.href);
     return true;
   }
   const ready = oauthCode && client.finishOAuth
     ? client.finishOAuth(oauthCode)
+      .then(finishLink)
       .then(student => { if (returnAfterOAuth()) return new Promise(() => {}); return student; })
-      .catch(error => { verifyNotice = error.message; return client.session(); })
+      .catch(error => { takeLink(); verifyNotice = error.message; return client.session(); })
     : client.session();
+  const openForNotice = Boolean(verifyNotice && (oauthCode || carriedNotice));
   // 按「用 Google 登入」：記住目前頁面，前往 Google。
   async function startGoogle() {
-    if (!client.oauthUrl) throw new Error("目前無法使用 Google 登入，請改用信箱登入。");
+    if (!client.oauthUrl) throw new Error("目前無法使用 Google 登入，請稍後再試。");
     const href = await client.oauthUrl("google", new URL("./", base).href);
     const here = new URL(root.location.href);
     here.searchParams.delete("login");
-    try { sessionStorage?.setItem(OAUTH_RETURN_KEY, here.pathname + here.search + here.hash); } catch {}
+    try { sessionStorage?.setItem(OAUTH_RETURN_KEY, here.pathname + here.search + here.hash); sessionStorage?.removeItem(LINK_KEY); } catch {}
     root.location.assign(href);
   }
+  // 已登入的帳號按「連結 Google 帳號」：先記住同意選項（名單學生綁定時要用），再前往 Google。
+  async function startGoogleLink(options = {}) {
+    if (!client.linkUrl) throw new Error("目前無法連結 Google，請稍後再試。");
+    const here = new URL(root.location.href);
+    here.searchParams.delete("login");
+    try {
+      sessionStorage?.setItem(LINK_KEY, JSON.stringify({ wantsUpdates: Boolean(options.wantsUpdates), consentVersion: options.consentVersion || "" }));
+      sessionStorage?.setItem(OAUTH_RETURN_KEY, here.pathname + here.search + here.hash);
+    } catch {}
+    try { root.location.assign(await client.linkUrl("google", new URL("./", base).href)); }
+    catch (error) { takeLink(); throw error; }
+  }
+  // Google 標誌（依 Google 登入按鈕規範使用原色），登入視窗與連結視窗共用。
+  const GOOGLE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
   // 教師帳號與學生共用右上角「帳號」入口；教師的登入狀態另外保存。
   let teacherClient = null;
   if (root.YUHSIN_STUDENT_AUTH_CONFIG?.provider === "supabase" && root.YuhsinSupabaseAuth) {
@@ -168,7 +211,7 @@
     if (root.YuhsinStudentContact) return Promise.resolve(root.YuhsinStudentContact);
     if (!contactLoading) contactLoading = new Promise((resolve, reject) => {
       const entry = root.document.createElement("script");
-      entry.src = new URL("student-contact.js?v=20261123-bind", base).href;
+      entry.src = new URL("student-contact.js?v=20261215-google-link", base).href;
       entry.onload = resolve;
       entry.onerror = () => { entry.remove(); contactLoading = null; reject(new Error("contact module")); };
       root.document.body.append(entry);
@@ -180,12 +223,12 @@
     if (client.current.role === "teacher") return;
     loadContact().then(contact => contact.check(root.YuhsinStudentAuth)).catch(() => {});
   }
-  root.YuhsinStudentAuth = { client, ready, startGoogle, teacherClient, teacherReady, baseUrl: base.href, safeReturnUrl, renderLinks, entryAllowed, requireEntry, settleEntry, setGuestEntry, carryGuestEntry, loadContact, takeVerifyNotice() { const text = verifyNotice; verifyNotice = ""; return text; }, get entryPending() { return Boolean(entryGate); } };
+  root.YuhsinStudentAuth = { client, ready, startGoogle, startGoogleLink, GOOGLE_ICON, teacherClient, teacherReady, baseUrl: base.href, safeReturnUrl, renderLinks, entryAllowed, requireEntry, settleEntry, setGuestEntry, carryGuestEntry, loadContact, takeVerifyNotice() { const text = verifyNotice; verifyNotice = ""; return text; }, get entryPending() { return Boolean(entryGate); } };
   let dialogLoading;
   function openDialog() {
     if (!dialogLoading) dialogLoading = new Promise((resolve, reject) => {
       const entry = root.document.createElement("script");
-      entry.src = new URL("student-login-dialog.js?v=20261214-google", base).href;
+      entry.src = new URL("student-login-dialog.js?v=20261215-simple", base).href;
       entry.onload = resolve;
       entry.onerror = () => { entry.remove(); dialogLoading = null; reject(new Error("無法載入登入視窗，請稍後再試。")); };
       root.document.body.append(entry);
@@ -195,7 +238,7 @@
   const boot = () => {
     renderLinks(); ready.then(renderLinks).catch(() => {}); teacherReady.then(renderLinks);
     // Google 第一次登入、還沒補填學校：打開登入視窗請他完成註冊；Google 登入失敗也打開視窗說明。
-    ready.then(() => { if (client.pendingSignup || (oauthCode && verifyNotice)) openDialog().catch(() => {}); }).catch(() => {});
+    ready.then(() => { if (client.pendingSignup || ((openForNotice || (oauthCode && verifyNotice)) && !client.current?.needsEmailBinding)) openDialog().catch(() => {}); }).catch(() => {});
     root.document.addEventListener("click", event => {
       const link = event.target.closest("[data-student-account]");
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

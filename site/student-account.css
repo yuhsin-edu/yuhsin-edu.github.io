@@ -83,17 +83,13 @@ html.student-contact-open { overflow:hidden; }
 .student-dialog-teacher:hover, .student-dialog-guest:hover { background:#e6efeb; }
 .student-dialog-actions { display:flex; gap:10px; }
 .student-dialog-actions > * { flex:1 1 0; min-width:0; padding-inline:8px; white-space:nowrap; }
-/* 會員註冊 */
+/* Google 第一次登入：補填學校 */
 .student-login-dialog:has(.student-dialog-register:not([hidden])) { width:min(460px,calc(100% - 32px)); }
 .student-dialog-form select { display:block; width:100%; min-width:0; height:46px; padding:10px 34px 10px 12px; border:1px solid #bfcec7; border-radius:9px; background:rgba(255,255,255,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23567369' stroke-width='1.8'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/16px; color:#172f32; font-family:inherit; font-size:16px; font-weight:400; line-height:1.4; appearance:none; }
 .student-dialog-form select:disabled { background-color:#f1f4f2; color:#7b8c86; cursor:default; }
 .student-login-dialog select:focus-visible { outline:3px solid #b68b40; outline-offset:2px; }
 .student-register-school { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:12px; }
 @media(max-width:420px) { .student-register-school { grid-template-columns:1fr; gap:16px; } }
-/* 登入／註冊並排：左登入、右註冊，目前頁面的那顆是實心主按鈕 */
-.student-dialog-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.student-dialog-alt { width:100%; min-height:46px; padding:10px 16px; border:1px solid #137d73; border-radius: var(--radius-action, 8px); background:#fff; color:#137d73; font-weight:700!important; }
-.student-dialog-alt:hover { background:#e6efeb; }
 .student-register-done, .student-bind-done { display:grid; gap:14px; }
 .student-register-done p, .student-bind-done p { margin:0; line-height:1.7; }
 .student-register-done strong, .student-bind-done strong { overflow-wrap:anywhere; }
@@ -104,7 +100,20 @@ html.student-contact-open { overflow:hidden; }
 .student-dialog-google:hover { background:#f3f6f4; }
 .student-dialog-google:disabled { cursor:default; opacity:.6; }
 .student-dialog-google svg { width:20px; height:20px; flex:none; }
-.student-dialog-or { display:flex; align-items:center; gap:10px; margin:14px 0; color:#687c75; font-size:12px; }
-.student-dialog-or::before, .student-dialog-or::after { content:""; flex:1; border-top:1px solid #dce5e0; }
-.student-google-account { margin:-8px 0 16px; overflow-wrap:anywhere; }
-@media(max-height:560px) { .student-dialog-or { margin:8px 0; } }
+/* 簡化版登入：Google 為主，帳號密碼收合在下方 */
+.student-dialog-login > .student-dialog-google { min-height:50px; font-size:15px; }
+.student-dialog-center { margin-top:8px; text-align:center; }
+.student-dialog-login > .student-dialog-guest { margin-top:14px; }
+.student-dialog-login > .student-dialog-guest-hint { margin-top:6px; }
+.student-dialog-more { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:44px; margin:18px 0 0; padding:8px 0 0; border:0; border-top:1px solid #dce5e0; background:none; color:#536762; font-size:14px; }
+.student-dialog-more::after { content:""; width:7px; height:7px; border:solid currentColor; border-width:0 1.6px 1.6px 0; transform:translateY(-2px) rotate(45deg); transition:transform .15s ease; }
+.student-dialog-more[aria-expanded="true"]::after { transform:translateY(2px) rotate(-135deg); }
+.student-dialog-more:hover { color:#137d73; }
+.student-dialog-login > form { margin-top:10px; }
+.student-dialog-login > .student-dialog-error { margin-top:12px; }
+.student-login-dialog .student-dialog-status { padding:10px 12px; border-radius:10px; background:#f7f2e6; }
+.student-google-account { margin:-12px 0 16px; overflow-wrap:anywhere; }
+.student-dialog-switch { margin:14px 0 0; color:#687c75; font-size:13px; text-align:center; }
+.student-dialog-switch button, .student-contact-switch { padding:0 2px; border:0; background:none; color:#137d73; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.student-dialog-account > .student-dialog-link { margin-bottom:10px; }
+.student-contact-switch { display:block; margin:0 auto; min-height:36px; font-size:13px; font-weight:400; }
