@@ -7425,8 +7425,8 @@ function trendCardHtml({ title, years, currentYear, groups, tags = "", notes = [
     // 數字固定靠右，增減放在右側固定寬度的欄位，有沒有箭頭都不會推動數字。
     // 倍率等附註放在同一格的數字正下方。
     const slot = (value, delta = "", note = "", noteChanged = false) => `<span class="trend-cell"><span class="trend-val">${value}</span><span class="trend-slot">${delta}</span>${note ? `<small class="trend-mul${noteChanged ? " is-changed" : ""}">${escapeHtml(note)}</small>` : ""}</span>`;
-    // 今年已不用的組合：數字位置打叉，下方小字「已調整」（和倍率同一行位置）。
-    if (cell?.adjusted) return `<td class="trend-adjusted">${slot(`<span class="trend-adjusted-mark" aria-hidden="true">✕</span>`, "", "已調整")}</td>`;
+    // 今年已不用的組合：數字位置只放灰色 ✕（分組標題「往年篩選科目」已說明），報讀軟體讀「不採計」。
+    if (cell?.adjusted) return `<td class="trend-adjusted">${slot(`<span class="trend-adjusted-mark" aria-label="不採計">✕</span>`)}</td>`;
     if (!cell || (cell.num == null && !cell.text)) return `<td class="trend-na">${slot("—")}</td>`;
     const shown = cell.text ?? cell.num;
     const delta = cell.compare === false || !previous ? "" : trendDeltaHtml(cell.num, previous.num, cell.unit || "");
@@ -7530,7 +7530,7 @@ function applyTrendHtml(record) {
   const currentKeys = new Set((sieveByYear.get(currentYear) || []).map((item) => item.key));
   const currentRows = currentKeys.size ? sieveRows.filter((row) => currentKeys.has(row.key)) : sieveRows;
   const droppedRows = currentKeys.size ? sieveRows.filter((row) => !currentKeys.has(row.key)) : [];
-  // 今年已不用的往年組合：今年那一格寫「已調整」，不是單純的空白。
+  // 今年已不用的往年組合：今年那一格打 ✕，不是單純的空白。
   const currentIndex = years.indexOf(currentYear);
   if (currentIndex >= 0) droppedRows.forEach((row) => { if (!row.cells[currentIndex]) row.cells[currentIndex] = { adjusted: true }; });
 
@@ -7546,7 +7546,7 @@ function applyTrendHtml(record) {
         trendCountRow("甄試人數", years, byYear, (item) => item.expectedSecondStageCount),
       ] },
       { heading: "一階門檻", rows: currentRows },
-      { heading: `往年篩選科目（${currentYear} 已調整）`, rows: droppedRows },
+      { heading: "往年篩選", rows: droppedRows },
     ],
     // 只在本年度沒有篩選結果時說明原因，其餘說明一律省略。
     notes: noResult ? [`${record.year}：${personalApplicationNoResultLabel(record)}`] : [],
