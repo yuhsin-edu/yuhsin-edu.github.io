@@ -48,8 +48,10 @@
       <dl></dl>
       <p class="student-dialog-error" role="alert" hidden></p>
       <button class="student-dialog-google student-dialog-link" type="button" hidden>${GOOGLE}<span>連結 Google 帳號</span></button>
-      <a class="student-dialog-teacher" href="#" hidden>進入教師後台</a>
-      <button class="student-dialog-logout" type="button">登出</button>
+      <div class="student-dialog-actions">
+        <a class="student-dialog-teacher" href="#" hidden>進入後台</a>
+        <button class="student-dialog-logout" type="button">登出</button>
+      </div>
     </section>`;
   document.body.append(dialog);
   const query = selector => dialog.querySelector(selector);

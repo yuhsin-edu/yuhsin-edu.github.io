@@ -110,3 +110,4 @@ html.student-dialog-open, html.student-contact-open { overflow:hidden; scrollbar
 .student-dialog-form .student-contact-check span { font-weight:400; }
 .student-dialog-register .student-dialog-foot { display:block; }
 .student-dialog-register .student-dialog-foot button { margin-left:4px; }
+.student-dialog-actions { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; }
