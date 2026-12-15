@@ -7723,6 +7723,26 @@ const REVIEW_CODE_NAMES = {
   Q: "未來學習計畫",
 };
 
+// 依個人申請全部校系簡章統計各代碼的出現率（114–116 學年度結果一致）：
+// 常見＝七成以上校系要求；少見＝不到三分之一；其餘（C、D、G、J、M）不上色。
+const REVIEW_COMMON_CODES = new Set(["A", "B", "F", "N", "O", "P", "Q"]);
+const REVIEW_RARE_CODES = new Set(["E", "H", "I", "K", "L"]);
+
+function reviewItemFrequency(item) {
+  if (REVIEW_COMMON_CODES.has(item.code)) return "common";
+  if (REVIEW_RARE_CODES.has(item.code)) return "rare";
+  // R 以後是校系自訂項目（自傳、推薦函、作品集…），約兩成校系才有，用最醒目的實心色。
+  // 「其他有利審查資料」只是通用欄位，不算特殊要求；NFKC 用來統一簡章裡的相容漢字（例如「利」）。
+  if (item.code >= "R" && item.name && !/有利|有助/.test(item.name.normalize("NFKC"))) return "special";
+  return "";
+}
+
+const REVIEW_FREQUENCY_LABELS = {
+  common: ["常見", "七成以上校系都要求"],
+  rare: ["少見", "不到三分之一的校系要求，記得提早準備"],
+  special: ["校系自訂", "這個校系自己訂的項目，通常要另外準備"],
+};
+
 const halfWidthCodes = (text) => String(text || "")
   .replace(/[Ａ-Ｚ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
   .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
@@ -7829,8 +7849,8 @@ function reviewPrepHtml(cac) {
   const groups = parseReviewItems(cac.reviewItems);
   const { required, words } = parseReviewRules(cac.reviewDescription);
   const chip = (item) => {
-    const isRequired = required.has(item.code);
-    return `<li class="rv-chip${isRequired ? " is-req" : ""}"><b>${escapeHtml(item.code)}</b>${escapeHtml(item.name || "")}${words[item.code] ? `<small>${escapeHtml(words[item.code])}字</small>` : ""}${isRequired ? `<span class="sr-only">（必備）</span>` : ""}</li>`;
+    const frequency = reviewItemFrequency(item);
+    return `<li class="rv-chip${frequency ? ` is-${frequency}` : ""}"><b>${escapeHtml(item.code)}</b>${escapeHtml(item.name || "")}${words[item.code] ? `<small>${escapeHtml(words[item.code])}字</small>` : ""}${required.has(item.code) ? `<em class="rv-req">必備</em>` : ""}${frequency ? `<span class="sr-only">（${REVIEW_FREQUENCY_LABELS[frequency][0]}）</span>` : ""}</li>`;
   };
   const grid = groups.length
     ? `<div class="rv-groups">${groups.map((group) => `<div class="rv-group"><span class="rv-group-name">${escapeHtml(group.group)}</span><ul class="rv-chips">${group.items.map(chip).join("")}</ul></div>`).join("")}</div>`
@@ -7839,7 +7859,11 @@ function reviewPrepHtml(cac) {
   const descHtml = desc.length
     ? `<details class="rv-desc"><summary>簡章說明</summary>${desc.length > 1 ? `<ol>${desc.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ol>` : `<p>${escapeHtml(desc[0])}</p>`}</details>`
     : "";
-  const legend = required.size ? `<span class="rv-legend"><i class="rv-chip is-req">必備</i></span>` : "";
+  const frequencies = new Set(groups.flatMap((group) => group.items.map(reviewItemFrequency)));
+  const legendChips = Object.entries(REVIEW_FREQUENCY_LABELS)
+    .filter(([key]) => frequencies.has(key))
+    .map(([key, [label, hint]]) => `<i class="rv-chip is-${key}" title="${hint}">${label}</i>`).join("");
+  const legend = legendChips ? `<span class="rv-legend">${legendChips}</span>` : "";
   return `<section class="detail-section review-prep">
     <h3>審查準備清單${legend}</h3>
     ${grid}

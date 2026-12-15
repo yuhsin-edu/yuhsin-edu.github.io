@@ -156,9 +156,17 @@
 .rv-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 13px; line-height: 1.45; }
 .rv-chip b { color: var(--teal); font-weight: 800; }
 .rv-chip small { padding-left: 6px; border-left: 1px solid var(--line); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.rv-chip.is-req { border-color: #a8d8cf; background: #e7f5f1; color: #0f5c4f; }
-.rv-chip.is-req b { color: #0b6f71; }
-.rv-chip.is-req small { border-left-color: #a8d8cf; color: #2f7466; }
+/* 越特別越醒目：常見＝淡綠、少見＝淡橘、校系自訂＝實心深橘白字 */
+.rv-chip.is-special { border-color: #c2410c; background: #c2410c; color: #fff; font-weight: 700; }
+.rv-chip.is-special b { color: #fff; }
+.rv-chip.is-special small { border-left-color: rgba(255, 255, 255, .5); color: #fff; }
+.rv-chip.is-common { border-color: #a8d8cf; background: #e7f5f1; color: #0f5c4f; }
+.rv-chip.is-common b { color: #0b6f71; }
+.rv-chip.is-common small { border-left-color: #a8d8cf; color: #2f7466; }
+.rv-chip.is-rare { border-color: #ecc98f; background: #fdefd8; color: #7a4708; }
+.rv-chip.is-rare b { color: #a35a00; }
+.rv-chip.is-rare small { border-left-color: #ecc98f; color: #8a5410; }
+.rv-req { padding: 0 6px; border-radius: 999px; background: #0b6f71; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; }
 .rv-desc { margin-top: 14px; }
 .rv-desc h4 { margin: 0 0 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
 details.rv-desc summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 700; }
