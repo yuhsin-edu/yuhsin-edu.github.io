@@ -239,5 +239,8 @@ details.rv-desc[open] summary { margin-bottom: 6px; }
 /* 繁星學群標籤、分發檢定 */
 .trend-tag.is-neutral { border-color: #cfe0ea; background: #eef5f9; color: #2c5f80; }
 .dist-threshold { margin-top: 12px; }
-/* 今年已不用的往年篩選組合：今年那一格在數字位置打叉，下方小字「已調整」。 */
-.trend-adjusted-mark { color: #c0392b; font-weight: 800; }
+/* 今年已不用的往年篩選組合：今年那一格只放灰色 ✕（紅色在這張表代表增加／倍率有變，避免誤會）。 */
+.trend-adjusted-mark { color: var(--subtle); font-weight: 700; }
+/* 同一列其他年有「數字＋倍率」兩行，✕ 放在整格的垂直正中央。 */
+.trend-table td.trend-adjusted { vertical-align: middle; }
+.trend-table td.trend-adjusted .trend-cell { align-items: center; }

@@ -7,95 +7,107 @@
 .top-nav .student-account-entry:has(+ .nav-support[hidden]),.site-nav .student-account-entry:has(+ .nav-support[hidden]){grid-column:1/-1}
 .top-nav .nav-support,.site-nav .nav-support{min-height:44px;border-radius:12px}}
 
-/* Login stays over the current page; all styles are scoped to the dialog. */
-html.student-dialog-open { overflow: hidden; scrollbar-gutter: stable; }
-.student-login-dialog { box-sizing:border-box; width:min(400px,calc(100% - 32px)); max-height:calc(100dvh - 32px); margin:auto; padding:28px; overflow:auto; border:1px solid rgba(255,255,255,.8); border-radius:20px; background:rgba(255,255,255,.94); color:#172f32; box-shadow:0 24px 80px rgba(18,40,39,.2); backdrop-filter:blur(18px); font:14px/1.5 "Microsoft JhengHei","Noto Sans TC",sans-serif; }
-.student-login-dialog::backdrop { background:rgba(20,38,37,.36); backdrop-filter:blur(5px); }
+/* 登入／帳號／連結視窗：同一套版面。間距一律 12px，按鈕 44px，次要動作用文字連結。 */
+html.student-dialog-open, html.student-contact-open { overflow:hidden; scrollbar-gutter:stable; }
+.student-login-dialog { --ink:#172f32; --muted:#64766f; --line:#e3eae6; --brand:#137d73; --brand-dark:#0f675f; --soft:#f2f7f4; --danger:#b03a32;
+  box-sizing:border-box; width:min(360px,calc(100% - 24px)); max-height:calc(100dvh - 24px); margin:auto; padding:20px; overflow:auto;
+  border:0; border-radius:16px; background:#fff; color:var(--ink); box-shadow:0 20px 60px rgba(18,40,39,.22);
+  font:14px/1.55 "Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif; }
+.student-login-dialog::backdrop { background:rgba(20,38,37,.4); backdrop-filter:blur(3px); }
 .student-login-dialog *, .student-login-dialog *::before, .student-login-dialog *::after { box-sizing:border-box; }
 .student-login-dialog [hidden] { display:none!important; }
-.student-login-dialog h2 { margin:0 48px 20px 0; font-size:24px; line-height:1.4; }
+.student-login-dialog button, .student-login-dialog input, .student-login-dialog select { font:inherit; color:inherit; }
+.student-login-dialog button { cursor:pointer; }
+.student-login-dialog :is(button,input,select,a):focus-visible { outline:2px solid #b68b40; outline-offset:2px; }
+.student-login-dialog section, .student-dialog-form, .student-bind-done { display:grid; gap:12px; }
+
+/* 標題列 */
+.student-dialog-close { position:absolute; top:12px; right:12px; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--muted); font-size:22px!important; line-height:1; }
+.student-dialog-close:hover { background:var(--soft); color:var(--ink); }
+.student-dialog-head { margin:0 36px 4px 0; }
+.student-login-dialog h2 { margin:0; font-size:19px; line-height:1.35; font-weight:700; }
 .student-login-dialog h2:focus { outline:none; }
-.student-login-dialog button { font:inherit; cursor:pointer; }
-.student-dialog-close { position:absolute; top:12px; right:12px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:#536762; font-size:28px!important; }
-.student-dialog-close:hover { background:#e6efeb; }
-.student-dialog-form { display:grid; gap:16px; }
-.student-dialog-form label { display:grid; gap:6px; font-weight:700; }
-.student-dialog-form input { display:block; width:100%; min-width:0; height:46px; padding:10px 12px; border:1px solid #bfcec7; border-radius:9px; background:rgba(255,255,255,.8); color:#172f32; font-family:inherit; font-size:16px; font-weight:400; line-height:1.4; }
+.student-dialog-head p { margin:3px 0 0; color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
+.student-contact-dialog .student-dialog-head { margin-right:0; }
+
+/* 帳號：大頭字＋姓名＋身分 */
+.student-dialog-profile { display:flex; align-items:center; gap:12px; }
+.student-dialog-avatar { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:50%; background:#dcefe8; color:var(--brand-dark); font-size:18px; font-weight:700; }
+.student-dialog-profile > div { min-width:0; }
+
+/* 提示與錯誤 */
+.student-dialog-status { margin:0; padding:8px 10px; border-radius:8px; background:#fbf4e4; color:#77592a; font-size:13px; }
+.student-dialog-error { margin:0; color:var(--danger); font-size:13px; overflow-wrap:anywhere; }
+.student-dialog-hint { margin:0; color:var(--muted); font-size:12px; }
+
+/* 按鈕 */
+.student-dialog-submit, .student-dialog-google, .student-dialog-guest, .student-dialog-teacher, .student-dialog-logout { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:44px; margin:0; padding:9px 14px; border-radius:10px; font-weight:700!important; text-decoration:none; }
+.student-dialog-submit, .student-dialog-teacher { border:0; background:var(--brand); color:#fff!important; }
+.student-dialog-submit:hover, .student-dialog-teacher:hover { background:var(--brand-dark); }
+.student-dialog-submit:disabled { cursor:default; background:#dce7e1; color:#5b7068!important; }
+.student-dialog-google { border:1px solid #cfd9d4; background:#fff; color:#1f1f1f; }
+.student-dialog-google:hover { background:#f6f8f7; }
+.student-dialog-google:disabled { cursor:default; opacity:.6; }
+.student-dialog-google svg { width:18px; height:18px; flex:none; }
+.student-dialog-guest, .student-dialog-logout { border:1px solid var(--line); background:#fff; color:var(--ink); font-weight:600!important; }
+.student-dialog-guest:hover, .student-dialog-logout:hover { background:var(--soft); }
+.student-dialog-more, .student-dialog-foot button, .student-contact-notice-toggle { padding:0; border:0; background:none; color:var(--brand); font-size:13px; font-weight:600; }
+.student-dialog-more:hover, .student-dialog-foot button:hover { color:var(--brand-dark); text-decoration:underline; text-underline-offset:3px; }
+.student-dialog-more { display:inline-flex; align-items:center; gap:6px; justify-self:center; min-height:32px; color:var(--muted); }
+.student-dialog-more::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
+.student-dialog-more[aria-expanded="true"]::after { transform:translateY(1px) rotate(-135deg); }
+.student-dialog-foot { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; margin:0; color:var(--muted); font-size:13px; text-align:center; }
+.student-dialog-foot button { min-height:28px; }
+.student-contact-skip { color:var(--muted)!important; font-weight:400!important; }
+
+/* 欄位 */
+.student-dialog-form label { display:grid; gap:5px; font-size:13px; font-weight:600; color:var(--muted); }
+.student-dialog-form input:not([type="checkbox"]), .student-dialog-form select { display:block; width:100%; min-width:0; height:44px; padding:9px 12px; border:1px solid #cfd9d4; border-radius:10px; background:#fff; color:var(--ink); font-size:16px; font-weight:400; }
+.student-dialog-form input::placeholder { color:#93a29c; font-size:14px; }
+.student-dialog-form input:focus, .student-dialog-form select:focus { border-color:var(--brand); outline:none; box-shadow:0 0 0 3px rgba(19,125,115,.14); }
+.student-dialog-form [aria-invalid="true"] { border-color:var(--danger)!important; }
+.student-dialog-form select { padding-right:32px; appearance:none; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364766f' stroke-width='1.8'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/14px; }
+.student-dialog-form select:disabled { background-color:#f4f7f5; color:#90a099; cursor:default; }
 .student-password-wrap { position:relative; display:block; }
-.student-password-wrap input { padding-right:48px; }
-.student-password-toggle { position:absolute; right:1px; top:1px; display:grid; place-items:center; width:44px; height:44px; border:0; border-radius: var(--radius-action, 8px); background:transparent; color:#567369; }
-.student-password-toggle svg { width:20px; height:20px; }
-.student-dialog-status { margin:0 0 16px; color:#80642d; font-size:13px; }
-.student-dialog-hint { margin:0; color:#687c75; font-size:12px; line-height:1.6; }
-.student-dialog-error { margin:0; color:#ae3030; font-size:13px; overflow-wrap:anywhere; }
-.student-dialog-submit, .student-dialog-logout { width:100%; min-height:46px; padding:10px 16px; border:0; border-radius: var(--radius-action, 8px); background:#137d73; color:#fff; font-weight:700!important; }
-.student-dialog-submit:disabled { cursor:default; background:#dce7e1; color:#536b62; }
-.student-login-dialog :is(button,input):focus-visible { outline:3px solid #b68b40; outline-offset:2px; }
-.student-dialog-name { font-size:18px; margin:0 0 12px; }
-.student-dialog-account dl { margin:0 0 16px; }
-.student-dialog-account dl div { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid #dce5e0; }
-.student-dialog-account dt { color:#687c75; }
-.student-dialog-account dd { margin:0; font-weight:700; }
-@media(max-height:560px) { .student-login-dialog { padding:20px 24px; } .student-login-dialog h2 { margin-bottom:12px; } .student-dialog-form { gap:10px; } .student-dialog-status { margin-bottom:10px; } }
+.student-password-wrap input { padding-right:44px!important; }
+.student-password-toggle { position:absolute; right:2px; top:2px; display:grid; place-items:center; width:40px; height:40px; border:0; border-radius:8px; background:transparent; color:var(--muted); }
+.student-password-toggle svg { width:18px; height:18px; }
+.student-register-school { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:8px; }
+.student-dialog-checks { display:grid; gap:6px; }
+.student-dialog-form label.student-contact-check { display:flex; align-items:center; gap:8px; color:var(--ink); font-size:13px; font-weight:400; }
+.student-dialog-form .student-contact-check input { flex:none; width:18px; height:18px; margin:0; accent-color:var(--brand); }
+.student-contact-check em { margin-left:4px; color:var(--danger); font-style:normal; font-size:12px; }
+.student-contact-notice-toggle { padding:0 2px; text-decoration:underline; text-underline-offset:3px; }
+.student-contact-notice { padding:10px 12px; border-radius:10px; background:var(--soft); }
+.student-contact-notice-text { margin:0; color:#455b55; font-size:12px; line-height:1.7; }
+.student-contact-notice-text a { color:var(--brand); overflow-wrap:anywhere; }
+.student-bind-done p { margin:0; line-height:1.7; overflow-wrap:anywhere; }
 
-/* 帳號視窗：信箱／接收升學資訊（筆圖示可修改） */
-.student-dialog-account dl div.student-contact-row { align-items:center; min-height:41px; }
-.student-dialog-account .student-contact-row dd { display:flex; align-items:center; gap:6px; min-width:0; }
-.student-contact-value { overflow-wrap:anywhere; text-align:right; }
-.student-contact-edit { display:grid; place-items:center; flex:none; width:28px; height:28px; padding:0; border:0; border-radius:50%; background:transparent; color:#567369; }
-.student-contact-edit:hover { background:#e6efeb; color:#137d73; }
-.student-contact-edit svg { width:16px; height:16px; }
-.student-contact-editor { display:flex; align-items:center; gap:6px; }
-.student-contact-editor input[type="email"] { width:190px; height:34px; padding:4px 8px; border:1px solid #bfcec7; border-radius:7px; background:#fff; color:#172f32; font:inherit; font-size:15px; font-weight:400; }
-.student-contact-editor input[aria-invalid="true"] { border-color:#ae3030; }
+/* 帳號明細 */
+.student-dialog-account dl { margin:0; border-top:1px solid var(--line); }
+.student-dialog-account dl div { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:38px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.student-dialog-account dt { flex:none; color:var(--muted); white-space:nowrap; }
+.student-dialog-account dd { display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; margin:0; font-weight:600; text-align:right; overflow-wrap:anywhere; }
+.student-contact-value { overflow-wrap:anywhere; }
+.student-contact-edit { display:grid; place-items:center; flex:none; width:26px; height:26px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--muted); }
+.student-contact-edit:hover { background:var(--soft); color:var(--brand); }
+.student-contact-edit svg { width:15px; height:15px; }
+.student-contact-editor { display:flex; flex:1 1 auto; align-items:center; justify-content:flex-end; gap:6px; min-width:0; }
+.student-contact-editor input[type="email"] { flex:0 1 190px; width:auto; min-width:0; height:32px; padding:4px 8px; border:1px solid #cfd9d4; border-radius:8px; font-size:14px; }
+.student-contact-editor input[aria-invalid="true"] { border-color:var(--danger); }
 .student-contact-toggle { display:flex; align-items:center; gap:6px; font-weight:400; }
-.student-contact-toggle input { width:18px; height:18px; margin:0; accent-color:#137d73; }
-.student-contact-save, .student-contact-cancel { min-height:34px; padding:4px 10px; border-radius: var(--radius-action, 8px); font-size:13px; font-weight:700; white-space:nowrap; }
-.student-contact-save { border:0; background:#137d73; color:#fff; }
-.student-contact-cancel { border:1px solid #cfdcd6; background:#fff; color:#536762; }
+.student-contact-toggle input { width:16px; height:16px; margin:0; accent-color:var(--brand); }
+.student-contact-save, .student-contact-cancel { min-height:32px; padding:4px 10px; border-radius:8px; font-size:13px; font-weight:600; white-space:nowrap; }
+.student-contact-save { border:0; background:var(--brand); color:#fff; }
+.student-contact-cancel { border:1px solid var(--line); background:#fff; color:var(--muted); }
 .student-contact-save:disabled, .student-contact-cancel:disabled { opacity:.6; cursor:default; }
-.student-dialog-account .student-dialog-error { margin:-6px 0 12px; }
 
-/* 首次登入：填寫信箱與同意 */
-html.student-contact-open { overflow:hidden; }
-.student-contact-dialog h2 { margin-right:0; }
-.student-contact-lead { margin:-8px 0 18px; color:#536762; }
-.student-dialog-form label.student-contact-check { display:flex; align-items:flex-start; gap:10px; font-weight:400; line-height:1.6; }
-.student-dialog-form .student-contact-check input { flex:none; width:20px; height:20px; margin:2px 0 0; padding:0; accent-color:#137d73; }
-.student-contact-check em { color:#ae3030; font-style:normal; font-size:12px; }
-.student-contact-notice-toggle { display:inline; padding:0 2px; border:0; background:none; color:#137d73; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
-.student-contact-notice { padding:10px 12px; border:1px solid #dce5e0; border-radius:10px; background:#f6faf8; font-size:13px; }
-.student-contact-notice-list { margin:0; }
-.student-contact-notice-list div { display:grid; grid-template-columns:7.5em 1fr; gap:8px; padding:5px 0; border-bottom:1px dashed #dce5e0; }
-.student-contact-notice-list div:last-child { border-bottom:0; }
-.student-contact-notice-list dt { color:#687c75; }
-.student-contact-notice-list dd { margin:0; }
-.student-contact-notice-list a { color:#137d73; overflow-wrap:anywhere; }
-.student-dialog-form [aria-invalid="true"] { border-color:#ae3030; }
-.student-dialog-form .student-contact-check span { color:#172f32; font-size:14px; font-weight:400; }
-.student-dialog-account .student-contact-row dd { flex:1 1 auto; justify-content:flex-end; }
-.student-contact-editor { flex:1 1 auto; justify-content:flex-end; min-width:0; }
-.student-contact-editor input[type="email"] { flex:0 1 200px; width:auto; min-width:0; }
-.student-dialog-account .student-contact-row dt { flex:none; white-space:nowrap; }
-.student-contact-notice-text { margin:0; color:#455b55; font-size:13px; line-height:1.7; }
-.student-contact-notice-text a { color:#137d73; overflow-wrap:anywhere; }
-.student-dialog-teacher, .student-dialog-guest { display:flex; align-items:center; justify-content:center; width:100%; min-height:46px; margin:0; padding:10px 16px; border:1px solid #137d73; border-radius: var(--radius-action, 8px); background:#fff; color:#137d73; font-weight:700!important; text-decoration:none; }
-.student-dialog-teacher:hover, .student-dialog-guest:hover { background:#e6efeb; }
-.student-dialog-actions { display:flex; gap:10px; }
-.student-dialog-actions > * { flex:1 1 0; min-width:0; padding-inline:8px; white-space:nowrap; }
-/* 會員註冊 */
-.student-login-dialog:has(.student-dialog-register:not([hidden])) { width:min(460px,calc(100% - 32px)); }
-.student-dialog-form select { display:block; width:100%; min-width:0; height:46px; padding:10px 34px 10px 12px; border:1px solid #bfcec7; border-radius:9px; background:rgba(255,255,255,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23567369' stroke-width='1.8'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center/16px; color:#172f32; font-family:inherit; font-size:16px; font-weight:400; line-height:1.4; appearance:none; }
-.student-dialog-form select:disabled { background-color:#f1f4f2; color:#7b8c86; cursor:default; }
-.student-login-dialog select:focus-visible { outline:3px solid #b68b40; outline-offset:2px; }
-.student-register-school { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:12px; }
-@media(max-width:420px) { .student-register-school { grid-template-columns:1fr; gap:16px; } }
-/* 登入／註冊並排：左登入、右註冊，目前頁面的那顆是實心主按鈕 */
-.student-dialog-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.student-dialog-alt { width:100%; min-height:46px; padding:10px 16px; border:1px solid #137d73; border-radius: var(--radius-action, 8px); background:#fff; color:#137d73; font-weight:700!important; }
-.student-dialog-alt:hover { background:#e6efeb; }
-.student-register-done, .student-bind-done { display:grid; gap:14px; }
-.student-register-done p, .student-bind-done p { margin:0; line-height:1.7; }
-.student-register-done strong, .student-bind-done strong { overflow-wrap:anywhere; }
-.student-contact-skip { width:100%; min-height:40px; margin-top:-4px; padding:8px 16px; border:0; background:none; color:#5b6b75; font-size:14px; text-decoration:underline; cursor:pointer; }
-.student-contact-skip:hover { color:#172c38; }
+/* 補填學校時視窗稍寬；矮螢幕收緊 */
+.student-login-dialog:has(.student-dialog-register:not([hidden])) { width:min(400px,calc(100% - 24px)); }
+@media(max-height:600px) { .student-login-dialog { padding:16px; } .student-login-dialog section, .student-dialog-form { gap:10px; } }
+@media(prefers-reduced-motion:no-preference) { .student-dialog-submit, .student-dialog-google, .student-dialog-guest, .student-dialog-logout, .student-dialog-teacher { transition:background .15s ease; } }
+.student-contact-dialog[open] { display:grid; gap:12px; }
+.student-dialog-form .student-contact-check span { font-weight:400; }
+.student-dialog-register .student-dialog-foot { display:block; }
+.student-dialog-register .student-dialog-foot button { margin-left:4px; }
+.student-dialog-actions { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; }
