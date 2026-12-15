@@ -5641,7 +5641,7 @@ function explorerCategoryIntroHtml() {
         <article class="explorer-brief-main">
           ${state.categoryInsights?.[state.selectedCategory]?.compareDescription ? `<section class="explorer-section">
             <h4>${escapeHtml(insight.compareTitle)}</h4>
-            <p>${escapeHtml(insight.compareDescription)}</p>
+            <ul class="explorer-compare-list">${insight.compareDescription.split(/[；。]/).filter(Boolean).map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>
           </section>` : ""}
           <section class="explorer-section">
             <h4>課程</h4>
@@ -5710,13 +5710,17 @@ function explorerSiblingCategoriesHtml(insight) {
 function categoryRepresentativeSchools(categoryName, rows) {
   const schoolMap = new Map();
   rows.forEach((row) => {
-    const { schoolName, departmentName } = splitSchoolDepartmentName(row.schoolDepartmentName);
+    const { schoolName, departmentName: fullName } = splitSchoolDepartmentName(row.schoolDepartmentName);
     if (!schoolName) return;
+    // 同一科系的甲乙組、公費自費只列一次。
+    const departmentName = String(fullName || "")
+      .replace(/[（(](公費生?|自費生?|[甲乙丙丁戊]組)[)）]$/, "")
+      .replace(/[甲乙丙丁戊]組([（(].*[)）])?$/, "");
     if (!schoolMap.has(schoolName)) {
       schoolMap.set(schoolName, []);
     }
     // 飛鳶、薪火等特殊招生組不當代表校系，學校仍保留。
-    if (departmentName && !specialAdmissionInfo({ departmentName }).special && !schoolMap.get(schoolName).includes(departmentName)) {
+    if (departmentName && !specialAdmissionInfo({ departmentName: fullName }).special && !schoolMap.get(schoolName).includes(departmentName)) {
       schoolMap.get(schoolName).push(departmentName);
     }
   });

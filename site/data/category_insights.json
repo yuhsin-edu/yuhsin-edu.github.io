@@ -5,7 +5,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "除了傳播理論，也會實際碰到新聞寫作、節目企劃、媒體經營與內容製作。",
     "compareTitle": "和新聞或廣告的差別",
-    "compareDescription": "大眾傳播通常較綜合，會同時接觸媒體理論、內容實作與傳播產業觀察。",
+    "compareDescription": "新聞專注採訪與報導；廣告公關專注品牌與行銷溝通；大眾傳播範圍最廣，各種媒體內容都會接觸。",
     "foundationCourses": [
       "傳播學概論",
       "媒體識讀",
@@ -35,7 +35,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "常見課程會從採訪寫作出發，再延伸到編採實務、媒體倫理與新聞資料判讀。",
     "compareTitle": "和大眾傳播的差別",
-    "compareDescription": "新聞學類通常更聚焦採訪、編輯與公共資訊傳遞，大眾傳播則更綜合。",
+    "compareDescription": "大眾傳播範圍較廣，各種媒體內容都會接觸；新聞專注採訪、查證與報導公共事件。",
     "foundationCourses": [
       "新聞學概論",
       "媒體倫理",
@@ -65,7 +65,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "除了傳播觀點，也常碰到網頁設計、互動媒體、資訊架構與數位內容企劃。",
     "compareTitle": "和資訊工程的差別",
-    "compareDescription": "資訊傳播較重內容與互動設計，資訊工程則更重程式系統與技術架構。",
+    "compareDescription": "資訊工程偏程式、系統與技術架構；資訊傳播偏數位內容與互動設計。",
     "foundationCourses": [
       "傳播學概論",
       "程式設計",
@@ -95,7 +95,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "學生常會學到廣告企劃、公關策略、品牌管理與社群內容規劃。",
     "compareTitle": "和大眾傳播的差別",
-    "compareDescription": "廣告公關更聚焦品牌與行銷溝通，大眾傳播則較重媒體與內容本身。",
+    "compareDescription": "大眾傳播偏媒體與內容本身；廣告公關專注品牌溝通與行銷企劃。",
     "foundationCourses": [
       "行銷學",
       "傳播學概論",
@@ -125,7 +125,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "常見課程包括劇本、攝影、剪輯、燈光、導演與影像敘事。",
     "compareTitle": "和新聞或大眾傳播的差別",
-    "compareDescription": "廣電電影更重影像與聲音實作，新聞與大傳則較偏文字、企劃或媒體觀察。",
+    "compareDescription": "新聞偏採訪與報導；大眾傳播涵蓋各種媒體；廣電電影專注影像與聲音的創作。",
     "foundationCourses": [
       "影像概論",
       "聲音基礎",
@@ -155,7 +155,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "常從程式設計與數學基礎開始，再進到資料結構、演算法、作業系統與資料庫。",
     "compareTitle": "和資訊管理的差別",
-    "compareDescription": "資訊工程較重技術架構與系統實作，資訊管理則更靠近商業應用與管理。",
+    "compareDescription": "資訊管理偏商業應用與系統導入；資訊工程偏程式、系統原理與底層技術。",
     "foundationCourses": [
       "程式設計",
       "微積分",
@@ -185,7 +185,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "除了基礎程式與資料庫，也會學管理學、系統分析與商業流程。",
     "compareTitle": "和資訊工程的差別",
-    "compareDescription": "資訊管理較重組織應用、系統導入與資料決策，資訊工程則更偏底層技術。",
+    "compareDescription": "資訊工程偏程式與底層技術；資訊管理偏組織應用、系統導入與資料決策。",
     "foundationCourses": [
       "程式設計",
       "管理學",
@@ -215,7 +215,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "常從經濟、會計與統計打底，再進到投資、公司理財與金融市場。",
     "compareTitle": "和會計或經濟的差別",
-    "compareDescription": "財金更聚焦資本市場與投資決策，會計偏報表與制度，經濟偏市場理論。",
+    "compareDescription": "會計偏帳務與財務報表；經濟偏理論與整體市場；財務金融專注投資與資金運用。",
     "foundationCourses": [
       "經濟學",
       "會計學",
@@ -245,7 +245,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "除了心理理論，也常需要學研究方法、統計與實驗設計。",
     "compareTitle": "和社會工作的差別",
-    "compareDescription": "心理學較重個體心理與研究，社會工作更聚焦助人實務與社會支持系統。",
+    "compareDescription": "社會工作偏助人實務與連結社會資源；心理學偏個人的心理運作與科學研究。",
     "foundationCourses": [
       "普通心理學",
       "統計學",
@@ -275,7 +275,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "常見課程會從法學緒論開始，再延伸到民法、刑法、公法與程序法。",
     "compareTitle": "和政治或行政的差別",
-    "compareDescription": "法律學類更重法條、案例與論理推演，政治與行政則較偏制度與治理。",
+    "compareDescription": "政治偏權力與制度的運作；行政偏政策的規劃與執行；法律偏法條解釋與案例分析。",
     "foundationCourses": [
       "法學緒論",
       "憲法",
@@ -305,7 +305,7 @@
     "focusTitle": "這個學類在學什麼",
     "focusDescription": "常見課程會從基礎醫學開始，逐步延伸到病理、藥理與臨床訓練。",
     "compareTitle": "和生命科學的差別",
-    "compareDescription": "醫學更貼近臨床判斷與照護情境，生命科學則較偏基礎研究與實驗。",
+    "compareDescription": "生命科學偏基礎研究與實驗；醫學以人體疾病的診斷和治療為主。",
     "foundationCourses": [
       "普通生物",
       "普通化學",

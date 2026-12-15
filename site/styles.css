@@ -2710,7 +2710,6 @@ tr:hover td {
 
 .explorer-category-hero-copy p {
   margin: 0;
-  max-width: 860px;
   color: #58677b;
   font-size: 15px;
   line-height: 1.82;
@@ -4364,6 +4363,17 @@ tr:hover td {
   font-size: 13px;
   line-height: 1.45;
 }
+.explorer-compare-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #58677b;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.explorer-compare-list li + li {
+  margin-top: 6px;
+}
 /* 代表校系：一校一行，一般大學與科大並排。 */
 .explorer-representative-split {
   display: grid;
@@ -4407,6 +4417,30 @@ tr:hover td {
 @media (max-width: 720px) {
   .explorer-representative-split {
     grid-template-columns: 1fr;
+  }
+}
+/* 電腦版：每段標題固定在左欄，內容共用同一條左緣。 */
+@media (min-width: 901px) {
+  .explorer-section,
+  .explorer-sibling-nav {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 0 32px;
+    align-items: start;
+  }
+  .explorer-section h4,
+  .explorer-sibling-nav h4 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+  .explorer-representative-grid li:first-child {
+    padding-top: 0;
+  }
+  .explorer-representative-label {
+    margin-bottom: 6px;
+    line-height: 1.9;
   }
 }
 .explorer-category-card.is-brief {
