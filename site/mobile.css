@@ -229,8 +229,6 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
   }
-  .explorer-group-meta { flex-wrap: wrap; gap: 4px; }
-  .explorer-group-meta > * { padding: 2px 7px; font-size: 11px; }
   .explorer-stage-head { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
   .explorer-stage-copy h3 { margin: 0; font-size: 24px; }
   .explorer-detail-copy h3 { font-size: 22px; line-height: 1.3; }
@@ -240,6 +238,8 @@
   .explorer-category-card { padding: 14px; border-radius: 14px; }
   .explorer-head-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .explorer-assessment-entry { min-height: 40px; }
+  /* 進到學群、學類後，路徑佔滿一行；「學群探索」只在總覽顯示。 */
+  #explorerView .workspace-page-head:has(.explorer-breadcrumb:not([hidden])) [data-curiosity-entry] { display: none; }
 }
 
 /* 很窄的手機（如 iPhone SE）：學群卡改單欄、統計數字縮小 */

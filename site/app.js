@@ -5315,6 +5315,8 @@ function renderExplorerBreadcrumb() {
   if (!nav) return;
   const items = explorerBreadcrumbItems();
   nav.hidden = !items.length;
+  // 進到學群以後，路徑第一項就是「十八學群」，頁面大標題只留給報讀軟體。
+  nav.previousElementSibling?.classList.toggle("sr-only", items.length > 0);
   nav.innerHTML = items.length ? `<ol>${items.map((item) => `<li>${item.current
     ? `<span aria-current="page">${escapeHtml(item.label)}</span>`
     : `<button type="button" data-explorer-crumb="${item.target}">${escapeHtml(item.label)}</button>`}</li>`).join("")}</ol>` : "";
@@ -5359,11 +5361,13 @@ function groupSummaries() {
     group.categories.set(row.categoryName, (group.categories.get(row.categoryName) || 0) + 1);
     group.departments.add(row.schoolDepartmentName);
   });
-  // 卡片上的關鍵字用校系數最多的學類；不分系學群放在十八學群之後。
+  // 卡片上的關鍵字用校系數最多的學類。學群照 group-introductions.js 的順序排，相近的學群排在一起，不分系在最後。
+  const order = Object.keys(window.GroupIntroductions.summaries);
+  const rank = (name) => (order.includes(name) ? order.indexOf(name) : order.length);
   groupMap.forEach((group) => {
     group.keywords = new Set([...group.categories].sort((a, b) => b[1] - a[1]).map(([name]) => displayCategoryKeyword(name)));
   });
-  return [...groupMap.values()].sort((a, b) => (a.name === "不分系學群") - (b.name === "不分系學群") || a.name.localeCompare(b.name, "zh-Hant"));
+  return [...groupMap.values()].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, "zh-Hant"));
 }
 
 // 只有人工整理過介紹的學類，才顯示課程、特質與能力；其餘不顯示套版文字，避免誤導。
@@ -5375,7 +5379,7 @@ function shortSchoolName(name) {
   return String(name || "").replace(/^國立/, "");
 }
 
-// 學群頁、學類頁、路徑導覽與點學群卡片都要用到同一份學類清單（含代表學校與介紹），
+// 學群頁、學類頁、路徑導覽與點學群卡片都要用到同一份學類清單（含介紹），
 // 每個學群算一次就存起來；學群資料重新載入（新的 groups 陣列）時重算。
 function explorerCategoriesForGroup(groupName) {
   explorerCategoriesForGroup.cache ||= new WeakMap();
@@ -5395,13 +5399,10 @@ function buildExplorerCategories(groupName) {
       .map((row) => [row.categoryName, row.categoryName])
   ).values()].map((name) => {
     const rows = selectedCategoryRows(groupName, name);
-    const schools = categoryRepresentativeGroups(name, rows);
-    const representative = [...schools.general.slice(0, schools.tech.length ? 2 : 3), ...schools.tech].slice(0, 3).map((item) => shortSchoolName(item.school));
     return {
       name,
       rows,
       count: rows.length,
-      representative,
       insight: getCategoryInsight(name, groupName, rows),
       curated: isCuratedCategory(name),
     };
@@ -5565,9 +5566,7 @@ function explorerOverviewHtml() {
           <button class="explorer-group-card" data-open-group="${escapeAttr(group.name)}">
             <strong>${escapeHtml(group.name)}</strong>
             <p>${escapeHtml([...group.keywords].slice(0, 4).join("、"))}</p>
-            <div class="explorer-group-meta">
-              <span>${fmt.format(group.categories.size)} 學類・${fmt.format(group.departments.size)} 校系</span>
-            </div>
+            <small class="explorer-group-meta">${fmt.format(group.categories.size)} 學類・${fmt.format(group.departments.size)} 校系</small>
           </button>
         `).join("")}
       </div>
@@ -5612,7 +5611,6 @@ function explorerGroupIntroHtml() {
             ${category.curated ? `<div class="explorer-course-cluster compact">
               ${category.insight.coreCourses.slice(0, 4).map((course) => `<span class="course-chip">${escapeHtml(course)}</span>`).join("")}
             </div>` : ""}
-            ${category.representative.length ? `<div class="explorer-category-foot"><span class="explorer-category-foot-label">代表學校</span>${escapeHtml(category.representative.join("、"))}</div>` : ""}
           </button>
         `).join("")}
       </div>
@@ -5630,7 +5628,6 @@ function explorerCategoryIntroHtml() {
   ].filter(([, schools]) => schools.length);
   const representativeSplit = representativeSections.length > 1;
   const categorySummary = categorySummaryProfile(state.selectedCategory, insight, state.selectedGroup);
-  const representativeCount = representativeSections.reduce((sum, [, schools]) => sum + schools.length, 0);
   const curated = isCuratedCategory(state.selectedCategory);
   // 特質與能力目前是依學類名稱推測的，人工整理過才顯示，避免出現不貼切的標籤。
   const curatedProfile = Boolean(state.categoryInsights?.[state.selectedCategory]?.traits?.length);
@@ -5645,18 +5642,22 @@ function explorerCategoryIntroHtml() {
             <h3>${escapeHtml(displayCategoryName(state.selectedCategory))}</h3>
             <button class="solid-button explorer-category-cta" data-open-category-results aria-label="看 ${fmt.format(rows.length)} 個校系">看校系 →</button>
           </div>
-          ${curated ? `<p>${escapeHtml(insight.summary)}</p>` : groupLine ? `<p>${escapeHtml(groupLine)}</p>` : `<p class="explorer-pending-note">這個學類的課程介紹整理中，可以先看相關校系。</p>`}
+          ${curated ? `<p>${escapeHtml([insight.summary, insight.note].filter(Boolean).join(""))}</p>` : groupLine ? `<p>${escapeHtml(groupLine)}</p>` : `<p class="explorer-pending-note">這個學類的課程介紹整理中，可以先看相關校系。</p>`}
           ${state.selectedCategory === "心理學類" ? '<p>包含心理、輔導與諮商相關科系；各科系保留原本學類標示。</p>' : ''}
         </div>
       </section>
       ${curated ? `<section class="explorer-category-brief">
         <article class="explorer-brief-main">
-          <strong>${escapeHtml(insight.focusTitle)}</strong>
-          <p>${escapeHtml(insight.focusDescription)}</p>
-          <div class="explorer-brief-courses">
-            ${renderCategoryCourseHighlights(insight)}
-          </div>
-          ${state.categoryInsights?.[state.selectedCategory]?.compareDescription ? `<strong class="explorer-compare-title">${escapeHtml(insight.compareTitle)}</strong><p>${escapeHtml(insight.compareDescription)}</p>` : ""}
+          ${state.categoryInsights?.[state.selectedCategory]?.compareDescription ? `<section class="explorer-section">
+            <h4>${escapeHtml(insight.compareTitle)}</h4>
+            <p>${escapeHtml(insight.compareDescription)}</p>
+          </section>` : ""}
+          <section class="explorer-section">
+            <h4>課程</h4>
+            <div class="explorer-brief-courses">
+              ${renderCategoryCourseHighlights(insight)}
+            </div>
+          </section>
         </article>
         ${curatedProfile ? `<aside class="explorer-brief-side">
           <div class="explorer-brief-combined">
@@ -5676,28 +5677,21 @@ function explorerCategoryIntroHtml() {
           </div>
         </aside>` : ""}
       </section>` : ""}
-      <section class="explorer-category-academics explorer-category-academics-single">
-        <aside class="explorer-reference-panel featured is-clickable" data-open-category-results>
-          <div class="explorer-panel-head">
-            <div>
-              <h4>代表校系</h4>
-            </div>
-            <span class="explorer-panel-count">${fmt.format(representativeCount)}</span>
-          </div>
-          ${representativeSections.length ? `<div class="${representativeSplit ? "explorer-representative-split" : ""}">${representativeSections.map(([label, schools]) => `
-            <div>
+      <section class="explorer-section">
+        <h4>代表校系</h4>
+        ${representativeSections.length ? `<div class="${representativeSplit ? "explorer-representative-split" : ""}">${representativeSections.map(([label, schools]) => `
+          <div>
             ${representativeSplit ? `<h5 class="explorer-representative-label">${escapeHtml(label)}</h5>` : ""}
-            <div class="explorer-representative-grid">
+            <ul class="explorer-representative-grid">
               ${schools.map((item) => `
-                <article class="representative-school-card">
+                <li>
                   <strong class="representative-school-name">${escapeHtml(shortSchoolName(item.school))}</strong>
-                  <p class="representative-departments" title="${escapeAttr(item.departments.join("、") || "此校在本學類有相關校系")}">${escapeHtml(item.departments.join("、") || "此校在本學類有相關校系")}</p>
-                </article>
+                  <span class="representative-departments">${escapeHtml(item.departments.join("、") || "此校在本學類有相關校系")}</span>
+                </li>
               `).join("")}
-            </div>
-            </div>
-          `).join("")}</div>` : `<p class="explorer-panel-empty">目前沒有整理到相關校系。</p>`}
-        </aside>
+            </ul>
+          </div>
+        `).join("")}</div>` : `<p>目前沒有整理到相關校系。</p>`}
       </section>
       ${explorerSiblingCategoriesHtml(insight)}
     </div>
@@ -5730,7 +5724,8 @@ function categoryRepresentativeSchools(categoryName, rows) {
     if (!schoolMap.has(schoolName)) {
       schoolMap.set(schoolName, []);
     }
-    if (departmentName && !schoolMap.get(schoolName).includes(departmentName)) {
+    // 飛鳶、薪火等特殊招生組不當代表校系，學校仍保留。
+    if (departmentName && !specialAdmissionInfo({ departmentName }).special && !schoolMap.get(schoolName).includes(departmentName)) {
       schoolMap.get(schoolName).push(departmentName);
     }
   });
@@ -6311,7 +6306,7 @@ function mergeProfileItems(primary, fallback, count) {
 }
 
 function renderCategoryCourseHighlights(insight) {
-  // 依基礎、核心、應用分三列，學生看得出課程的先後。
+  // 依基礎、核心、應用分三列，學生看得出課程的先後；和審查準備清單一樣左邊類別、右邊標籤。
   const rows = [
     ["基礎", insight.foundationCourses],
     ["核心", insight.coreCourses],
@@ -6577,6 +6572,8 @@ function getCategoryInsight(categoryName, groupName, rows = []) {
 function normalizeInsight(source) {
   return {
     summary: source.summary || "這個學類整理中，會先用常見課程與代表校系協助辨識方向。",
+    // 課程表看不出來的重點：實習、證照、分組方向或上課方式。
+    note: source.note || "",
     focusTitle: source.focusTitle || "這個學類在學什麼",
     focusDescription: source.focusDescription || source.summary || "",
     compareTitle: source.compareTitle || "和相近學類的差別",

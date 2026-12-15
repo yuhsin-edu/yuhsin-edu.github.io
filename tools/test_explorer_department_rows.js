@@ -105,7 +105,13 @@ assert.doesNotMatch(categoryIntro, /explorer-stage-meta/, '學群名稱已在路
 assert.equal((categoryIntro.match(/explorer-category-cta/g) || []).length, 1, '只有學類名稱旁一個「看校系」，頁底不放');
 assert.match(categoryIntro, /explorer-category-title-row">\s*<h3>[\s\S]*?explorer-category-cta[^>]*>看校系 →</, '「看校系」和學類名稱同一排');
 assert.match(categoryIntro, /explorerSiblingCategoriesHtml\(insight\)/);
-const siblingsFn = source.match(/function explorerSiblingCategoriesHtml\([\s\S]*?\n\}/)[0];
+// 學類頁只留一句介紹（含課程表看不出來的重點）、差別、課程、代表校系；課程不再用文字重複一次。
+assert.doesNotMatch(categoryIntro, /focusDescription/, '課程說明不和課程表重複');
+assert.ok(categoryIntro.indexOf('insight.compareTitle') < categoryIntro.indexOf('renderCategoryCourseHighlights'), '「和…的差別」在課程之前');
+// 總覽的學群順序來自 group-introductions.js，資料裡每個學群都要排得到。
+const introOrder = Object.keys(require('../site/group-introductions').summaries);
+for (const name of new Set(groups.map(row => row.groupName))) assert.ok(name === '跨領域' || introOrder.includes(name), `${name} 沒有排序`);
+const siblingsFn =source.match(/function explorerSiblingCategoriesHtml\([\s\S]*?\n\}/)[0];
 assert.match(siblingsFn, /data-open-category=/);
 assert.doesNotMatch(siblingsFn, /explorer-category-cta/);
 console.log('Explorer department rows: shared matching on real data, special/campus cases, channel summaries, list, breadcrumb, hand-off and cleanup passed.');

@@ -639,7 +639,7 @@ body.back-to-top-visible .compare-tray { right: 84px; }
   }
 }
 /* ── 十八學群：路徑導覽（取代各層的「返回」） ── */
-.explorer-breadcrumb { margin: -4px 0 14px; }
+.explorer-breadcrumb { margin: 0; }
 .explorer-breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0; padding: 0; list-style: none; font-size: 14px; }
 .explorer-breadcrumb li { display: inline-flex; align-items: center; min-width: 0; }
 .explorer-breadcrumb li + li::before { content: "›"; margin: 0 8px; color: var(--subtle); }
@@ -661,7 +661,7 @@ body.back-to-top-visible .compare-tray { right: 84px; }
 .explorer-breadcrumb [aria-current="page"] { color: var(--ink); font-weight: 800; }
 .explorer-list-scope { margin: 0; color: var(--muted); font-size: 14px; }
 @media (max-width: 720px) {
-  .explorer-breadcrumb { margin: 0 0 10px; }
+  .explorer-breadcrumb { margin: 0; }
   .explorer-breadcrumb ol { font-size: 13px; }
   .explorer-breadcrumb button { min-height: 36px; }
   .explorer-list-scope { font-size: 13px; }

@@ -2596,9 +2596,9 @@ tr:hover td {
 
 .explorer-group-card {
   display: grid;
-  gap: 12px;
-  min-height: 170px;
-  padding: 20px;
+  align-content: start;
+  gap: 8px;
+  padding: 18px;
   border: 1px solid rgba(210, 221, 233, .92);
   border-radius: 12px;
   background: linear-gradient(180deg, #ffffff 0%, #f8fbfc 100%);
@@ -2618,19 +2618,17 @@ tr:hover td {
 }
 
 .explorer-group-card p {
+  margin: 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .explorer-group-meta {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: auto;
+  color: var(--subtle);
+  font-size: 12px;
 }
 
-.explorer-group-meta span,
 .explorer-chip {
   display: inline-flex;
   align-items: center;
@@ -2704,29 +2702,18 @@ tr:hover td {
   line-height: 1.12;
 }
 
-/* 學類簡介只有兩三行，平均分行才不會留下只有兩三個字的最後一行。 */
+/* 學類簡介只有兩三行，避免最後一行只剩兩三個字。 */
 .explorer-category-hero-copy p,
-.explorer-stage-copy p,
-.explorer-brief-main p {
-  text-wrap: balance;
+.explorer-stage-copy p {
+  text-wrap: pretty;
 }
 
-.explorer-category-hero-copy p:last-child {
+.explorer-category-hero-copy p {
   margin: 0;
-  max-width: 640px;
+  max-width: 860px;
   color: #58677b;
   font-size: 15px;
   line-height: 1.82;
-}
-
-.explorer-reference-panel.is-clickable {
-  cursor: pointer;
-  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
-}
-
-.explorer-reference-panel.is-clickable:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 16px 32px rgba(22, 32, 45, .08);
 }
 
 .explorer-category-brief {
@@ -2736,39 +2723,10 @@ tr:hover td {
   margin-bottom: 18px;
 }
 
-.explorer-brief-main,
 .explorer-brief-combined {
   border: 1px solid rgba(210, 221, 233, .92);
   border-radius: 16px;
   box-shadow: 0 12px 30px rgba(22, 32, 45, .05);
-}
-
-.explorer-brief-main {
-  padding: 22px;
-  background:
-    radial-gradient(circle at top left, rgba(14, 143, 145, .08), transparent 34%),
-    linear-gradient(180deg, #ffffff 0%, #f8fcfc 100%);
-}
-
-.explorer-brief-main strong {
-  display: block;
-  margin-top: 14px;
-  font-size: 24px;
-  line-height: 1.32;
-  color: #18354a;
-}
-
-.explorer-brief-main > p {
-  margin: 12px 0 0;
-  color: #607084;
-  font-size: 15px;
-  line-height: 1.82;
-}
-
-.explorer-brief-courses {
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(214, 224, 234, .9);
 }
 
 .explorer-brief-side {
@@ -2809,8 +2767,7 @@ tr:hover td {
 
 .explorer-brief-card,
 .insight-panel,
-.course-group-card,
-.explorer-reference-panel {
+.course-group-card {
   padding: 18px;
   border: 1px solid rgba(210, 221, 233, .92);
   border-radius: 12px;
@@ -2819,8 +2776,7 @@ tr:hover td {
 
 .explorer-brief-card strong,
 .insight-panel strong,
-.course-group-card strong,
-.explorer-reference-panel strong {
+.course-group-card strong {
   display: block;
   font-size: 18px;
   line-height: 1.35;
@@ -2878,13 +2834,6 @@ tr:hover td {
   line-height: 1.68;
 }
 
-.explorer-category-foot {
-  margin-top: auto;
-  color: #2b5c68;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
 .explorer-insight-grid,
 .course-group-grid {
   display: grid;
@@ -2892,70 +2841,10 @@ tr:hover td {
   gap: 14px;
 }
 
-.explorer-category-academics {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
-  gap: 14px;
-}
-
-.explorer-category-academics-single {
-  grid-template-columns: 1fr;
-}
-
-.explorer-course-highlights {
-  padding: 20px;
-  border: 1px solid rgba(225, 205, 214, .92);
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at top right, rgba(184, 95, 103, .08), transparent 28%),
-    linear-gradient(180deg, #ffffff 0%, #fffafc 100%);
-  box-shadow: 0 14px 34px rgba(22, 32, 45, .06);
-}
-
-.explorer-course-panel h4,
 .explorer-detail-copy h4 {
   margin: 8px 0 0;
   font-size: 24px;
   line-height: 1.25;
-}
-
-.explorer-panel-head {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.explorer-panel-head h4 {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.24;
-}
-
-.explorer-panel-lead {
-  margin: 12px 0 16px;
-  color: #6b6170;
-  line-height: 1.75;
-}
-
-.explorer-panel-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 42px;
-  min-height: 42px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: #fff7ea;
-  color: #8a5b10;
-  font-size: 14px;
-  font-weight: 900;
-}
-
-.explorer-panel-empty {
-  margin: 18px 0 0;
-  color: #667085;
-  line-height: 1.72;
 }
 
 .explorer-course-cluster {
@@ -3026,69 +2915,6 @@ tr:hover td {
   border: 1px solid #cfdbf3;
   color: #315a98;
   box-shadow: 0 8px 16px rgba(49, 90, 152, .07);
-}
-
-.explorer-reference-panel {
-  margin-top: 0;
-}
-
-.explorer-reference-panel.featured {
-  padding: 20px;
-  background:
-    radial-gradient(circle at top right, rgba(199, 123, 22, .10), transparent 30%),
-    linear-gradient(180deg, #ffffff 0%, #fffcf7 100%);
-  border-color: rgba(233, 212, 176, .92);
-  border-radius: 16px;
-  box-shadow: 0 14px 34px rgba(22, 32, 45, .06);
-}
-
-.explorer-reference-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.explorer-representative-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.representative-school-card {
-  display: grid;
-  gap: 6px;
-  min-height: 0;
-  min-width: 0;
-  padding: 14px 15px;
-  border: 1px solid rgba(231, 218, 193, .96);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .96);
-  box-shadow: 0 10px 24px rgba(22, 32, 45, .05);
-}
-
-.representative-school-name {
-  color: #6d4711;
-  font-size: 17px;
-  line-height: 1.35;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.representative-departments {
-  margin: 0;
-  color: #6e6a63;
-  font-size: 13px;
-  line-height: 1.55;
-  min-height: 40px;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .explorer-detail-head.nested {
@@ -3266,18 +3092,6 @@ tr:hover td {
   overflow: hidden;
 }
 
-.explorer-category-card .explorer-category-foot {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.explorer-category-foot-label {
-  margin-right: 6px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
 .explorer-group-stage .explorer-stage-copy p {
   margin: 0;
 }
@@ -3286,55 +3100,6 @@ tr:hover td {
   margin: 0;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.explorer-representative-split {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
-  margin-top: 14px;
-}
-
-.explorer-representative-label {
-  margin: 0;
-  padding-bottom: 8px;
-  border-bottom: 2px solid rgba(231, 218, 193, .96);
-  color: #6d4711;
-  font-size: 14px;
-}
-
-.explorer-representative-split .explorer-representative-grid {
-  display: block;
-  margin-top: 0;
-}
-
-.explorer-representative-split .representative-school-card {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: baseline;
-  gap: 10px;
-  padding: 10px 0;
-  border: 0;
-  border-bottom: 1px solid rgba(231, 218, 193, .6);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.explorer-representative-split .representative-school-name {
-  font-size: 15px;
-}
-
-.explorer-representative-split .representative-departments {
-  min-height: 0;
-  -webkit-line-clamp: 1;
-}
-
-@media (max-width: 720px) {
-  .explorer-representative-split {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
 }
 
 .compare-reminder {
@@ -4073,7 +3838,6 @@ tr:hover td {
   .home-utility-grid,
   .explorer-category-hero,
   .explorer-category-brief,
-  .explorer-category-academics,
   .explorer-insight-grid,
   .course-group-grid {
     grid-template-columns: 1fr;
@@ -4275,7 +4039,6 @@ tr:hover td {
   .home-entry-grid,
   .home-utility-grid,
   .explorer-category-brief,
-  .explorer-category-academics,
   .explorer-insight-grid,
   .course-group-grid {
     grid-template-columns: 1fr;
@@ -4288,10 +4051,6 @@ tr:hover td {
   .home-utility-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
-  }
-
-  .explorer-representative-grid {
-    grid-template-columns: 1fr;
   }
 
   .explorer-category-hero-copy h3 {
@@ -4483,13 +4242,13 @@ tr:hover td {
 .explorer-pending-note {
   color: var(--muted);
 }
-/* 學類頁：頁首不做卡片，內容區與代表校系共用標題、細線與底色。 */
+/* 學類頁：頁首和各段都不做卡片，只用細線分段。 */
 .explorer-category-hero {
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 20px;
-  margin-bottom: 16px;
-  padding: 4px 4px 0;
+  margin-bottom: 0;
+  padding: 4px 4px 18px;
   border: 0;
   background: none;
   box-shadow: none;
@@ -4523,7 +4282,6 @@ tr:hover td {
 }
 /* 學類頁底部：同學群其他學類直接切換。 */
 .explorer-category-next {
-  margin-top: 18px;
   padding: 18px 4px 4px;
   border-top: 1px solid var(--line);
 }
@@ -4565,55 +4323,80 @@ tr:hover td {
   outline: 3px solid #a67b2d;
   outline-offset: 2px;
 }
-.explorer-brief-main {
-  padding: 20px;
-  border-color: rgba(233, 212, 176, .92);
-  background:
-    radial-gradient(circle at top right, rgba(199, 123, 22, .10), transparent 30%),
-    linear-gradient(180deg, #ffffff 0%, #fffcf7 100%);
-  box-shadow: 0 14px 34px rgba(22, 32, 45, .06);
+.explorer-section {
+  padding: 18px 4px;
+  border-top: 1px solid var(--line);
 }
-.explorer-brief-main strong {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.24;
-}
-.explorer-brief-main > p {
-  margin-top: 10px;
-}
-.explorer-compare-title {
-  margin-top: 22px !important;
-  padding-top: 20px;
-  border-top: 1px solid rgba(231, 218, 193, .96);
-}
-.explorer-brief-courses {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-  margin-top: 14px;
-  padding-top: 0;
-  border-top: 0;
-}
-.explorer-course-label {
-  display: block;
-  padding-bottom: 8px;
-  border-bottom: 2px solid rgba(231, 218, 193, .96);
-  color: #6d4711;
-  font-size: 14px;
-  font-weight: 800;
+.explorer-section h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
   line-height: 1.4;
 }
+.explorer-section p {
+  margin: 0;
+  color: #58677b;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.explorer-course-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: start;
+}
+.explorer-course-row + .explorer-course-row {
+  margin-top: 10px;
+}
+.explorer-course-label {
+  padding-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
 .explorer-course-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .explorer-course-list li {
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(231, 218, 193, .6);
-  color: #4a5668;
-  font-size: 15px;
-  line-height: 1.4;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+/* 代表校系：一校一行，一般大學與科大並排。 */
+.explorer-representative-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 32px;
+}
+.explorer-representative-label {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.explorer-representative-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.explorer-representative-grid li {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.representative-departments {
+  color: var(--muted);
+  font-size: 13px;
 }
 @media (max-width: 1020px) {
   .explorer-category-hero {
@@ -4627,14 +4410,14 @@ tr:hover td {
   }
 }
 @media (max-width: 720px) {
-  .explorer-brief-courses {
+  .explorer-representative-split {
     grid-template-columns: 1fr;
-    gap: 18px;
   }
 }
 .explorer-category-card.is-brief {
   min-height: 0;
 }
 .explorer-category-brief:not(:has(.explorer-brief-side)) {
+  margin-bottom: 0;
   grid-template-columns: 1fr;
 }
