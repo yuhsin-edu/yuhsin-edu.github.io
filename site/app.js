@@ -5574,15 +5574,6 @@ function explorerOverviewHtml() {
   `;
 }
 
-// 卡片標題已是學類名，說明只留第一句，太短才接下一句；完整內容在學類頁。
-function categoryCardSummary(category) {
-  const name = displayCategoryName(category.name);
-  const clauses = category.insight.summary.replace(new RegExp(`^${name}(會|將)?`), "").split(/[，。；]/).filter(Boolean);
-  // 「以…」「從…」開頭的只是鋪陳，要接下一句才完整。
-  const complete = clauses[0].length >= 12 && !/^(以|從)/.test(clauses[0]);
-  return complete || clauses.length === 1 ? clauses[0] : `${clauses[0]}，${clauses[1]}`;
-}
-
 function explorerGroupIntroHtml() {
   const categories = explorerCategoriesForGroup(state.selectedGroup);
   // 同校系可跨學類，總數要去重才會和學群卡片一致。
@@ -5606,7 +5597,7 @@ function explorerGroupIntroHtml() {
                 <strong>${escapeHtml(displayCategoryName(category.name))}</strong>
                 <span>${fmt.format(category.count)} 校系</span>
               </div>
-              ${category.curated ? `<p title="${escapeAttr(category.insight.summary)}">${escapeHtml(categoryCardSummary(category))}</p>` : ""}
+              ${category.curated ? `<p>${escapeHtml(category.insight.summary)}</p>` : ""}
             </div>
             ${category.curated ? `<div class="explorer-course-cluster compact">
               ${category.insight.coreCourses.slice(0, 4).map((course) => `<span class="course-chip">${escapeHtml(course)}</span>`).join("")}

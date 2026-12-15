@@ -2803,9 +2803,7 @@ tr:hover td {
   padding: 18px;
   border: 1px solid rgba(210, 221, 233, .92);
   border-radius: 14px;
-  background:
-    radial-gradient(circle at top right, rgba(14, 143, 145, .08), transparent 30%),
-    linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
+  background: #fff;
   text-align: left;
   box-shadow: 0 12px 28px rgba(22, 32, 45, .05);
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
@@ -3077,17 +3075,14 @@ tr:hover td {
   font-weight: 700;
 }
 
+/* 介紹整句顯示；字數相近，不預留高度也不截斷。 */
 .explorer-category-top p {
-  display: -webkit-box;
-  min-height: 3.36em;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  text-wrap: pretty;
 }
 
 /* 放不下的課程整顆隱藏，不切半。 */
 .explorer-category-card .explorer-course-cluster {
+  margin-top: auto;
   max-height: 28px;
   overflow: hidden;
 }
