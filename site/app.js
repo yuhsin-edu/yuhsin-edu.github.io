@@ -7404,6 +7404,17 @@ function trendSubjectLabel(subjects) {
   return list.length > 1 ? list.map((name) => name.replace(/^(國|英|社|自)[文會然]?$/, "$1")).join("+") : (list[0] || "");
 }
 
+// 篩選結果（官方圖檔辨識）有些年度沒有存倍率：改用同一筆校系分則的倍率。
+// 合計科目只在各科倍率都相同時才補；對不上就留空，不猜。
+function sieveItemMultiplier(record, item) {
+  if (valueOk(item.multiplier)) return String(item.multiplier);
+  const brochure = new Map((record?.cacDetail?.screeningSubjects || [])
+    .map((row) => [subjectSetKey(compactSubjectName(row.subject).split("+")), String(row.screening_multiplier ?? "").trim()]));
+  const key = subjectSetKey(item.subjects);
+  const values = brochure.has(key) ? [brochure.get(key)] : [...new Set(key.split("+").map((subject) => brochure.get(subject)))];
+  return values.length === 1 && /^\d+(\.\d+)?$/.test(values[0] || "") ? values[0] : "";
+}
+
 function trendSieveItems(record) {
   const result = record?.applySieveResult;
   const ranked = (result?.rankedItems || []).filter((item) => item.subjects?.length);
@@ -7411,7 +7422,7 @@ function trendSieveItems(record) {
   return items.map((item) => ({
     key: subjectSetKey(item.subjects),
     label: trendSubjectLabel(item.subjects),
-    multiplier: valueOk(item.multiplier) ? String(item.multiplier) : "",
+    multiplier: sieveItemMultiplier(record, item),
     score: valueOk(item.score) && /^\d+(\.\d+)?$/.test(String(item.score).trim()) ? Number(item.score) : null,
   }));
 }
@@ -7910,7 +7921,8 @@ function personalApplicationDetailHtml(record) {
     });
   ranked.forEach((rank, index) => {
     if (usedRanked.has(index)) return;
-    rows.push({ name: rank.subjects.map(compactSubjectName).join("+"), standard: "—", standardScore: "—", multiplier: valueOk(rank.multiplier) ? `${rank.multiplier} 倍` : "—", result: valueOk(rank.score) ? String(rank.score) : "—" });
+    const multiplier = sieveItemMultiplier(record, rank);
+    rows.push({ name: rank.subjects.map(compactSubjectName).join("+"), standard: "—", standardScore: "—", multiplier: multiplier ? `${multiplier} 倍` : "—", result: valueOk(rank.score) ? String(rank.score) : "—" });
   });
   // 同倍率的科目會加總篩選：單科列標示「併計」，讓學生對照下方合計列。
   rows.forEach((row) => {
