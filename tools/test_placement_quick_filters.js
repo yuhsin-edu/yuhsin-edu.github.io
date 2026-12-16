@@ -5,13 +5,13 @@ const records = require('../site/data/admissions_records.json');
 const groups = require('../site/data/group_departments.json');
 const special = ['114', '115', '116'].flatMap(year => require(`../site/data/special_admissions_${year}.json`).records);
 const source = fs.readFileSync(require.resolve('../site/app.js'), 'utf8');
-const context = { window: {}, state: { groups, filters: { advanced: {} }, placement: { year: 'all', keyword: '' } },
+const context = { AdmissionRules: require('../site/admission-rules.js'), window: {}, state: { groups, filters: { advanced: {} }, placement: { year: 'all', keyword: '' } },
   placementChannelHasRequiredScores: () => true, placementSelectedNeedles: () => new Set(), recordMatchesAdvancedFilters: () => true };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(require.resolve('../site/admission-catalog.js'), 'utf8'), context);
 context.AdmissionCatalog = context.window.AdmissionCatalog;
 context.AdmissionCatalog.initialize(records, special);
-for (const name of ['normalize', 'recordSearchText', 'queryKeywordMatches', 'placementSchoolScopeAllows', 'placementMatchesFilters', 'isInternationalDualDegree', 'quickCategoryNeedles', 'categorySelectionNames', 'cachedGroupNeedles', 'shortcutList', 'schoolScopesAllow', 'regionsAllow', 'quickCategoriesMatch', 'quickButtonRule', 'isApcsProgram', 'isQuantFinanceProgram', 'undeclaredShortcutKind', 'undeclaredKind', 'groupRowsToNeedles', 'stripSchoolCampus', 'groupKey', 'withoutCampus', 'isSameDepartmentTrack', 'recordDepartmentKeys', 'matchesGroup']) {
+for (const name of ['normalize', 'recordSearchText', 'queryKeywordMatches', 'placementSchoolScopeAllows', 'placementMatchesFilters', 'isInternationalDualDegree', 'hasDualDegreeOption', 'matchesDualDegree', 'quickCategoryNeedles', 'categorySelectionNames', 'cachedGroupNeedles', 'shortcutList', 'schoolScopesAllow', 'regionsAllow', 'quickCategoriesMatch', 'quickButtonRule', 'isApcsProgram', 'isQuantFinanceProgram', 'undeclaredShortcutKind', 'undeclaredKind', 'groupRowsToNeedles', 'stripSchoolCampus', 'groupKey', 'withoutCampus', 'isSameDepartmentTrack', 'recordDepartmentKeys', 'matchesGroup']) {
   vm.runInContext(source.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0], context);
 }
 for (const [school, region] of [['國立臺灣大學', 'area-north'], ['國立中興大學', 'area-central'], ['國立成功大學', 'area-south'], ['國立東華大學', 'area-east']]) {

@@ -3,10 +3,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('../site/app.js'), 'utf8');
 const records = require('../site/data/admissions_records.json');
-const ctx = { URLSearchParams, state: { view: 'workbench', filters: { channel: 'all', year: 'all', school: 'all', keyword: '', schoolScope: 'all', quickCategory: '', dualDegreeOnly: false } }, document: { getElementById: id => id.endsWith('View') ? {} : null } };
+const ctx = { AdmissionRules: require('../site/admission-rules.js'), URLSearchParams, state: { view: 'workbench', filters: { channel: 'all', year: 'all', school: 'all', keyword: '', schoolScope: 'all', quickCategory: '', dualDegreeOnly: false } }, document: { getElementById: id => id.endsWith('View') ? {} : null } };
 vm.createContext(ctx);
 vm.runInContext(source.match(/const ROUTE_FILTER_KEYS = .*;/)[0], ctx);
-for (const name of ['isInternationalDualDegree', 'specialAdmissionInfo', 'specialAdmissionModeAllows', 'routeHash', 'parseRoute', 'shortcutList', 'toggleShortcutValue', 'toggleQueryShortcut']) {
+for (const name of ['isInternationalDualDegree', 'hasDualDegreeOption', 'matchesDualDegree', 'dualDegreeBadgeHtml', 'specialAdmissionInfo', 'specialAdmissionModeAllows', 'routeHash', 'parseRoute', 'shortcutList', 'toggleShortcutValue', 'toggleQueryShortcut']) {
   vm.runInContext(source.match(new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}'))[0], ctx);
 }
 // 筆數以 114–115 為準（新年度簡章匯入後會變多）；標籤判斷則每個年度都要對。
@@ -49,6 +49,34 @@ for (const record of [
   { departmentName: '本校提供國際雙聯學位、雙主修與交換機會。' },
   ...records.filter(r => r.departmentName.length > 80 && /雙聯/.test(r.departmentName)),
 ]) assert.equal(ctx.isInternationalDualDegree(record), false, record.departmentName);
+// 一般科系：簡章說明寫明可申請海外雙聯才算，並加上標籤；雙聯組本身不加。
+for (const [notes, expected] of [
+  ['本系與美國肯尼索州立大學簽有雙聯學制。', true],
+  ['1.提供國際雙\n聯學位', true],
+  ['可申請海外修習「2+2」台、美雙學位或報考本系碩士班', true],
+  ['最快4年可取得國際雙學位(學士+碩士)', true],
+  ['本系甲組、乙組及普渡雙聯組，限擇一組報名。', false],
+  ['1.本系一般生組(030222)及雙聯學位組(030232)限擇一組報名。', false],
+  ['本學程亦與澳洲UTS等校積極洽談雙聯合作。', false],
+  ['可依本校規定修讀輔系、雙學位，或至姊妹校交換。', false],
+  ['提供五年一貫學碩士雙學位通道，並串聯海外姊妹校交流計畫', false],
+  ['鼓勵赴歐美、日本交換或留學，並有五年雙學位', false],
+  ['鼓勵赴歐美交換，並有五\uF98E雙學位', false],
+  ['提供雙\uF997學位機會', true],
+]) {
+  const record = { schoolName: '測試大學', departmentName: '測試學系', cacDetail: { notes } };
+  assert.equal(ctx.hasDualDegreeOption(record), expected, notes);
+  assert.equal(ctx.matchesDualDegree(record), expected, notes);
+  assert.equal(ctx.dualDegreeBadgeHtml(record).includes('可申請雙聯'), expected, notes);
+}
+for (const [schoolName, departmentName] of fixtures) {
+  for (const record of records.filter(r => r.schoolName === schoolName && r.departmentName === departmentName)) {
+    assert(ctx.matchesDualDegree(record));
+    assert.equal(ctx.dualDegreeBadgeHtml(record), '', departmentName);
+  }
+}
+const optional = records.filter(ctx.hasDualDegreeOption);
+assert(new Set(optional.filter(r => r.year === 116).map(r => r.schoolName)).size >= 30);
 const matches = records.filter(ctx.isInternationalDualDegree);
 assert(matches.length > 50);
 ctx.state.filters.dualDegreeOnly = true;

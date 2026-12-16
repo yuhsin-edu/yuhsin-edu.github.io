@@ -8,6 +8,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { dualDegreeOption } = require('../site/admission-rules.js');
 
 const root = path.resolve(__dirname, '..');
 const dataDir = path.join(root, 'site/data');
@@ -68,6 +69,8 @@ function split(record) {
   // 精準篩選「身分」用到的名額欄位在 rawFields／詳情裡，先算好放在核心資料（對應 site/app.js 的 identityFlagsOf）。
   const flags = identityFlagsOf(record);
   if (flags.length) core.identityFlags = flags;
+  // 「可申請雙聯」要看簡章說明，說明文字在詳情檔，先算好。
+  if (dualDegreeOption(record)) core.dualDegreeOption = true;
   if (Object.keys(detail).length) core.detailChunk = bucketOf(record.id);
   return { core, detail };
 }
@@ -97,6 +100,7 @@ function merge(core, detail) {
   delete merged.detailChunk;
   delete merged.rawText;
   delete merged.identityFlags;
+  delete merged.dualDegreeOption;
   return merged;
 }
 

@@ -185,5 +185,20 @@
       specialConditions,
       caveat: specialConditions ? '僅比對已收錄學測條件；術科、主修及APCS須另核對，不代表通過超額篩選或錄取。' : '僅比對已收錄條件；不代表通過超額篩選或錄取。' };
   }
-  return { subject, thresholds, requirements, verifiedResults, importedOfficialResults, importedScreeningResults, hasUsableApplicationDetail, specialConditionList, hasSpecialConditions, officiallyReviewed, noScreening, check, describe, evaluate };
+  // 簡章說明提到「入學後可申請海外雙聯」的一般科系（系名本身就是雙聯組的，由 app.js 的 isInternationalDualDegree 判斷）。
+  // 官方 PDF 會混入看起來一樣的相容字（聯、年），先用 NFKC 轉成一般字。
+  // 不算：與雙聯組限擇一報名、還在洽談、輔系／雙主修、國內五年學碩雙學位。
+  function dualDegreeOption(record) {
+    const text = [record.selectionNotes, record.cacDetail?.notes, record.cacDetail?.interviewOrTestDescription,
+      record.techApplication?.notes, record.specialSelection?.note].filter(Boolean).join('。');
+    if (!text.includes('雙')) return false;
+    return text.normalize('NFKC').replace(/\s+/g, '').split(/[。;]/).some((part) => {
+      const sentence = part.replace(/雙聯(?:學位)?組/g, '');
+      if (sentence.includes('雙聯')) return !sentence.includes('洽談雙聯');
+      return (sentence.match(/.{0,45}雙學[位士].{0,30}/g) || []).some(near =>
+        !/輔系|雙主修|主修學系|跨領域雙|[五5]年.{0,8}雙學位/.test(near)
+        && /國際|海外|國外|姊妹|姐妹|交換|[美英日澳]|\d\+\d/.test(near));
+    });
+  }
+  return { dualDegreeOption, subject, thresholds, requirements, verifiedResults, importedOfficialResults, importedScreeningResults, hasUsableApplicationDetail, specialConditionList, hasSpecialConditions, officiallyReviewed, noScreening, check, describe, evaluate };
 });

@@ -205,6 +205,12 @@
   white-space: nowrap;
 }
 
+/* 可申請雙聯：外形同「熱門」，用綠色區分。 */
+.rec-dual {
+  background: #e3f4f1;
+  color: #0f5f57;
+}
+
 /* 校系名稱是整列的開啟按鈕：點列上任何地方都會開詳情。 */
 .rec-open {
   display: flex;

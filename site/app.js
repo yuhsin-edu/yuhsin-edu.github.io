@@ -2121,7 +2121,7 @@ function renderAdvancedFilterDrawer() {
         <div class="advanced-condition-grid">
           <span class="advanced-row-label">特色</span>
           ${SPECIAL_PROGRAM_CATEGORIES.slice(0, 2).map(([value, label, title]) => chip("data-advanced-program", value, label, shortcutList(quick.quickCategory).includes(value), title)).join("")}
-          ${chip("data-advanced-dual", "1", "雙聯", Boolean(quick.dualDegreeOnly), "海外雙聯／雙學士招生學程")}
+          ${chip("data-advanced-dual", "1", "雙聯", Boolean(quick.dualDegreeOnly), "海外雙聯／雙學士招生學程，以及入學後可申請雙聯的科系")}
           ${SPECIAL_PROGRAM_CATEGORIES.slice(2).map(([value, label, title]) => chip("data-advanced-program", value, label, shortcutList(quick.quickCategory).includes(value), title)).join("")}
         </div>
         ${identityApplies(channel) ? `<div class="advanced-condition-grid">
@@ -2880,10 +2880,24 @@ function isInternationalDualDegree(record) {
   return record.schoolName === "長庚大學" && /^工商管理學系[（(]雙聯學位組/.test(name);
 }
 
+// 一般科系，但簡章說明寫明入學後可申請海外雙聯。說明文字在詳情檔，列表用的核心資料由 tools/build_site_data.js 先算好 dualDegreeOption。
+function hasDualDegreeOption(record) {
+  return !isInternationalDualDegree(record) && (record.dualDegreeOption || AdmissionRules.dualDegreeOption(record));
+}
+
+// 「雙聯」篩選：獨立招生的海外雙聯組＋入學後可申請雙聯的科系（後者在系名後加標籤）。
+function matchesDualDegree(record) {
+  return isInternationalDualDegree(record) || hasDualDegreeOption(record);
+}
+
+function dualDegreeBadgeHtml(record) {
+  return hasDualDegreeOption(record) ? '<span class="rec-hot rec-dual" title="簡章說明提到入學後可申請雙聯，學位類型與條件請看校系詳情">可申請雙聯</span>' : "";
+}
+
 // 學校下拉、快速篩選（學校、地區、熱門學類、雙聯）與關鍵字：校系查詢和十八學群的校系清單共用同一套規則。
 function recordMatchesQuickFilters(record, filters) {
   if (filters.school && filters.school !== "all" && (record.schoolFilterName || record.schoolName) !== filters.school) return false;
-  if (filters.dualDegreeOnly && !isInternationalDualDegree(record)) return false;
+  if (filters.dualDegreeOnly && !matchesDualDegree(record)) return false;
   if (!schoolScopesAllow(record, filters.schoolScope)) return false;
   if (!regionsAllow(record, filters.region)) return false;
   if (filters.quickCategory && !quickCategoriesMatch(record, filters.quickCategory)) return false;
@@ -4031,7 +4045,7 @@ function placementResultCardHtml(record, evaluation) {
       <div class="placement-result-main">
         <div class="placement-result-title">
           <strong>${escapeHtml(record.schoolName)}</strong>
-          <h3>${escapeHtml(record.departmentName)}${specialAdmissionBadgeHtml(record)}${specialCondition}</h3>
+          <h3>${escapeHtml(record.departmentName)}${specialAdmissionBadgeHtml(record)}${dualDegreeBadgeHtml(record)}${specialCondition}</h3>
           <p class="placement-result-meta">
             <span>${escapeHtml(record.year)} ${escapeHtml(channelShort(record.channelKey))}</span>
             <span class="placement-status ${escapeAttr(evaluation.status)}">${escapeHtml(statusLabel)}</span>
@@ -4054,7 +4068,7 @@ function placementMatchesFilters(record, profile) {
   if (record.resultsPending) return false;
   if (state.placement.year !== "all" && String(record.year) !== state.placement.year) return false;
   if (profile.school && profile.school !== "all" && (record.schoolFilterName || record.schoolName) !== profile.school) return false;
-  if (profile.dualDegreeOnly && !isInternationalDualDegree(record)) return false;
+  if (profile.dualDegreeOnly && !matchesDualDegree(record)) return false;
   if (!schoolScopesAllow(record, profile.schoolScope)) return false;
   if (!regionsAllow(record, profile.region)) return false;
   if (!queryKeywordMatches(record, state.placement.keyword)) return false;
@@ -4562,7 +4576,7 @@ function workbenchRecordRowHtml(record, comparing = false, showHot = false) {
         <td class="rec-main">
           <button class="rec-open" type="button" data-detail="${escapeAttr(record.id)}">
             <span class="rec-school">${escapeHtml(record.schoolName)}</span>
-            <span class="rec-dept program-name">${escapeHtml(record.departmentName)}${specialAdmissionBadgeHtml(record)}${showHot ? hotTrackedBadgeHtml(record) : ""}</span>
+            <span class="rec-dept program-name">${escapeHtml(record.departmentName)}${specialAdmissionBadgeHtml(record)}${dualDegreeBadgeHtml(record)}${showHot ? hotTrackedBadgeHtml(record) : ""}</span>
             ${specialRegistrationBadgeHtml(record)}
           </button>
           ${summary.sub?.label === "申請門檻" ? subHtml + keyHtml : keyHtml + subHtml}

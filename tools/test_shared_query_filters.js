@@ -5,7 +5,7 @@ const records = require('../site/data/admissions_records.json');
 const groups = require('../site/data/group_departments.json');
 const source = fs.readFileSync(require.resolve('../site/app.js'), 'utf8');
 let renderedYears;
-const ctx = { state: { records, groups, filters: { advanced: {} }, placement: {} }, els: { yearFilter: {} },
+const ctx = { AdmissionRules: require('../site/admission-rules.js'), state: { records, groups, filters: { advanced: {} }, placement: {} }, els: { yearFilter: {} },
   document: { getElementById: () => null },
   placementFilterOptions(select, years, label, selected) { renderedYears = { years, label, selected }; },
   getGroupNeedles: () => new Set(), getCategoryNeedles: () => new Set(),
@@ -15,7 +15,7 @@ const ctx = { state: { records, groups, filters: { advanced: {} }, placement: {}
 };
 vm.createContext(ctx);
 for (const name of ['normalize', 'recordSearchText', 'queryKeywordMatches', 'refreshQueryYears', 'newestYearByChannel', 'recordInWorkbenchYear', 'workbenchYearOptions', 'renderQueryShortcuts', 'showHotTab', 'setSchoolDetailOpen',
-  'placementSchoolScopeAllows', 'isInternationalDualDegree', 'quickCategoryNeedles', 'categorySelectionNames', 'cachedGroupNeedles', 'shortcutList', 'schoolScopesAllow', 'regionsAllow', 'quickCategoriesMatch', 'quickButtonRule', 'isApcsProgram', 'isQuantFinanceProgram', 'undeclaredShortcutKind', 'undeclaredKind', 'groupRowsToNeedles', 'stripSchoolCampus', 'groupKey', 'withoutCampus', 'isSameDepartmentTrack', 'recordDepartmentKeys', 'matchesGroup', 'recordMatchesQuickFilters', 'applyFilters', 'moveSchoolIntoScope', 'toggleShortcutValue', 'quickFilterTarget',
+  'placementSchoolScopeAllows', 'isInternationalDualDegree', 'hasDualDegreeOption', 'matchesDualDegree', 'quickCategoryNeedles', 'categorySelectionNames', 'cachedGroupNeedles', 'shortcutList', 'schoolScopesAllow', 'regionsAllow', 'quickCategoriesMatch', 'quickButtonRule', 'isApcsProgram', 'isQuantFinanceProgram', 'undeclaredShortcutKind', 'undeclaredKind', 'groupRowsToNeedles', 'stripSchoolCampus', 'groupKey', 'withoutCampus', 'isSameDepartmentTrack', 'recordDepartmentKeys', 'matchesGroup', 'recordMatchesQuickFilters', 'applyFilters', 'moveSchoolIntoScope', 'toggleShortcutValue', 'quickFilterTarget',
   'placementMatchesFilters', 'defaultPlacementState', 'placementProfile', 'placementSubjects', 'resetPlacementFilters', 'defaultAdvancedFilters']) {
   vm.runInContext(source.match(new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}'))[0], ctx);
 }

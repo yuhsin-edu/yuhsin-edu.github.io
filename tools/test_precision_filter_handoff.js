@@ -6,7 +6,7 @@ const groups = require('../site/data/group_departments.json');
 const source = fs.readFileSync(require.resolve('../site/app.js'), 'utf8');
 let open = false;
 let analysisRows = [];
-const ctx = { state: { records, groups, results: {}, view: 'workbench', linkedGroup: '工程學群', linkedCategory: '電機工程學類' },
+const ctx = { AdmissionRules: require('../site/admission-rules.js'), state: { records, groups, results: {}, view: 'workbench', linkedGroup: '工程學群', linkedCategory: '電機工程學類' },
   els: { yearFilter: {}, schoolFilter: { value: '國立臺灣大學' }, advancedFilterDrawer: {
     classList: { add() { open = true; }, remove() { open = false; } }, setAttribute() {},
   } }, document: { getElementById: () => null },
@@ -20,7 +20,7 @@ const ctx = { state: { records, groups, results: {}, view: 'workbench', linkedGr
 vm.createContext(ctx);
 vm.runInContext('let advancedFilterDraft = null;', ctx);
 for (const name of ['normalize', 'recordSearchText', 'queryKeywordMatches', 'refreshQueryYears', 'newestYearByChannel', 'recordInWorkbenchYear', 'workbenchYearOptions', 'renderQueryShortcuts', 'showHotTab', 'setSchoolDetailOpen',
-  'placementSchoolScopeAllows', 'isInternationalDualDegree', 'quickCategoryNeedles', 'categorySelectionNames', 'cachedGroupNeedles', 'shortcutList', 'schoolScopesAllow', 'regionsAllow', 'quickCategoriesMatch', 'quickButtonRule', 'isApcsProgram', 'isQuantFinanceProgram', 'undeclaredShortcutKind', 'undeclaredKind', 'groupRowsToNeedles', 'stripSchoolCampus', 'groupKey', 'withoutCampus', 'isSameDepartmentTrack', 'recordDepartmentKeys', 'matchesGroup', 'recordMatchesQuickFilters', 'applyFilters', 'moveSchoolIntoScope', 'toggleShortcutValue', 'quickFilterTarget',
+  'placementSchoolScopeAllows', 'isInternationalDualDegree', 'hasDualDegreeOption', 'matchesDualDegree', 'quickCategoryNeedles', 'categorySelectionNames', 'cachedGroupNeedles', 'shortcutList', 'schoolScopesAllow', 'regionsAllow', 'quickCategoriesMatch', 'quickButtonRule', 'isApcsProgram', 'isQuantFinanceProgram', 'undeclaredShortcutKind', 'undeclaredKind', 'groupRowsToNeedles', 'stripSchoolCampus', 'groupKey', 'withoutCampus', 'isSameDepartmentTrack', 'recordDepartmentKeys', 'matchesGroup', 'recordMatchesQuickFilters', 'applyFilters', 'moveSchoolIntoScope', 'toggleShortcutValue', 'quickFilterTarget',
   'placementMatchesFilters', 'defaultPlacementState', 'placementProfile', 'placementSubjects', 'defaultAdvancedFilters',
   'cloneAdvancedFilters', 'currentAdvancedFilters', 'clearOuterSchoolFilters', 'openAdvancedFilters', 'closeAdvancedFilters',
   'recordMatchesAdvancedFilters', 'specialAdmissionModeAllows', 'advancedSubjectKey', 'recordSubjectKeys', 'recordRankedSubjectKeys',
