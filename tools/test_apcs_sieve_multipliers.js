@@ -12,6 +12,14 @@ const OFFICIAL_114 = {
   '026242': ['10', '10'], '040172': ['12', '10'], '040242': ['12', '12'], '041272': ['9', '9'],
   '042102': ['20', ''], '045052': ['10', ''], '046452': ['10', '10'], '050362': ['20', ''],
   '099372': ['6', '6'], '134232': ['20', ''], '150172': ['10', '10'], '153052': ['12', ''],
+  '100302': ['10', '8'], '101132': ['5', '5'], '150162': ['10', '10'], '151162': ['10', '10'],
+  '153102': ['10', '10'], '153112': ['10', '10'], '002282': ['5', '5'], '003082': ['10', '10'],
+  '003272': ['4', '4'], '004252': ['5', '5'], '004522': ['10', '10'], '005222': ['10', '10'],
+  '006422': ['', '5'], '007152': ['10', '10'], '009182': ['10', '10'], '015262': ['10', '10'],
+  '016192': ['9', '9'], '016242': ['10', '10'], '020242': ['5', '5'], '020302': ['5', '5'],
+  '020542': ['5', '5'], '022192': ['12', '10'], '023162': ['20', '20'], '027142': ['5', '5'],
+  '032212': ['5', '5'], '032272': ['5', '5'], '033142': ['20', '20'], '033152': ['20', '20'],
+  '034082': ['6', '6'], '035152': ['5', '5'], '058102': ['10', '10'], '058222': ['7', '7'],
 };
 const SHORT = { 國: '國文', 英: '英文', 社: '社會', 自: '自然' };
 const subjects = (value) => (String(value).replace(/\s/g, '').replace(/數學/g, '數').replace(/程式(識讀|實作)/g, 'APCS$1')
@@ -46,9 +54,19 @@ function check() {
   }
   assert.deepEqual(wrong, []);
   assert.equal(list.filter((record) => record.year === 114).length, Object.keys(OFFICIAL_114).length);
+  // 官方原表有 APCS 順位卻漏收，近三年會誤顯示「不採計」。只有這四組官方沒有 APCS 篩選結果：海洋只作檢定，其餘三組整列為「--」。
+  const missing = records.filter((record) => record.year === 114 && record.channelKey === 'personal_application'
+    && /APCS/.test(record.departmentName) && !isApcsSieve(record)).map((record) => record.programCode).sort();
+  assert.deepEqual(missing, ['021172', '042052', '110112', '110222']);
   const of = (id) => records.find((record) => record.id === id).applySieveResult.rankedItems.map((item) => item.multiplier);
   assert.deepEqual(of('115-personal_application-016262-115_apply'), ['20', '10', '8', '7']);
   assert.deepEqual(of('114-personal_application-016252-114_apply'), ['10', '9', '8', '7']);
+  assert.deepEqual(of('114-personal_application-150162-114_apply'), ['10', '6', '5']);
+  // 這幾組的 APCS 曾經漏收或倍率錯誤，連同級分一起核對。
+  const rows = (code) => records.find((record) => record.id === `114-personal_application-${code}-114_apply`).applySieveResult.rankedItems.map((item) => `${item.label}x${item.multiplier}`);
+  assert.deepEqual(rows('004252'), ['英文+數A21x10', 'APCS識讀+APCS實作8x5']);
+  assert.deepEqual(rows('006422'), ['數A+自然20x10', 'APCS實作3x5']);
+  assert.deepEqual(rows('003272'), ['數A7x8', '英文+自然25x5', '英文+數A+自然34x4.5', 'APCS識讀+APCS實作7x4']);
   console.log(`APCS sieve multipliers: ${list.length} programs match the official tables.`);
 }
 
