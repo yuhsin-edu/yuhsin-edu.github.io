@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../support.css?v=20261029-contact">
   <link rel="stylesheet" href="../site-header.css?v=20261221-menu3">
   <link rel="stylesheet" href="../student-account.css?v=20261221-menu3">
-  <link rel="stylesheet" href="./teacher.css?v=20261211-usage-report">
+  <link rel="stylesheet" href="./teacher.css?v=20261221-owner-layers">
   <script defer src="../student-auth-config.js?v=20261029-auth1"></script>
   <script defer src="../student-supabase.js?v=20261221-chinese-name"></script>
   <script defer src="../student-auth.js?v=20261221-chinese-name"></script>
@@ -24,7 +24,7 @@
   <script defer src="../explore/curiosity/data.js?v=20261029-records1"></script>
   <script defer src="./teacher-model.js?v=20261125-fullname"></script>
   <script defer src="../usage-config.js?v=usage-20261027-counter-v2"></script>
-  <script defer src="./owner-stats.js?v=20261211-report-label"></script>
+  <script defer src="./owner-stats.js?v=20261221-owner-layers"></script>
   <script defer src="./teacher.js?v=20261125-fullname"></script>
 </head>
 <body>
@@ -94,9 +94,8 @@
         <div class="dialog-nav"><button id="closeOwner" type="button" class="dialog-close" aria-label="關閉">×</button></div>
       </div>
       <div class="dialog-body">
-        <section class="os-section" aria-labelledby="ownerUsageTitle"><h3 id="ownerUsageTitle">詳細使用紀錄 <small>全站訪客，逐校系、逐按鈕</small></h3><div id="ownerUsage"></div></section>
-        <section class="os-section" aria-labelledby="ownerSiteTitle"><h3 id="ownerSiteTitle">全站使用</h3><div id="ownerSite"></div></section>
-        <section class="os-section" aria-labelledby="ownerMembersTitle"><h3 id="ownerMembersTitle">會員紀錄</h3><div id="ownerMembers"></div></section>
+        <section class="os-section" aria-labelledby="ownerUsageTitle"><h3 id="ownerUsageTitle">使用概況 <small>全站訪客，不分是否登入</small></h3><div id="ownerUsage"></div></section>
+        <section class="os-section" aria-label="會員紀錄"><div id="ownerMembers"></div></section>
       </div>
     </dialog>
     <dialog id="deleteDialog" class="confirm-dialog" aria-labelledby="deleteTitle" aria-describedby="deleteText">
