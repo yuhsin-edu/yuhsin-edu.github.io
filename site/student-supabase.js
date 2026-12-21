@@ -11,6 +11,12 @@
     } catch { return false; }
   }
   const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  // Google 帳號名稱常是「中文名＋英文名」（例如「王小明Ming Wang」）：預填時只留中文；沒有中文就不預填，請學生自己輸入。
+  function chineseName(value) {
+    const text = String(value || '').trim();
+    if (!/[\u3400-\u9fff\uf900-\ufaff]/.test(text)) return '';
+    return text.replace(/[A-Za-z][A-Za-z.'\-\s]*/g, '').replace(/[\s()（）,，]+/g, '').slice(0, 50);
+  }
   // Google 登入用 PKCE：驗證碼（verifier）只存在發起登入的這個分頁，別人轉傳的登入連結無法用。
   const base64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function pkceVerifier(cryptoApi) { const bytes = new Uint8Array(48); cryptoApi.getRandomValues(bytes); return base64url(bytes); }
@@ -111,7 +117,7 @@
       }
       if (!student && providers.some(name => name !== 'email')) {
         current = null;
-        pending = { email: String(user.email || ''), name: String(user.user_metadata?.full_name || user.user_metadata?.name || '').trim().slice(0, 50) };
+        pending = { email: String(user.email || ''), name: chineseName(user.user_metadata?.full_name || user.user_metadata?.name) };
         return null;
       }
       pending = null;

@@ -10,7 +10,7 @@ const config = { enabled: true, supabaseUrl: url, publishableKey: 'sb_publishabl
 const result = (data, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => data });
 const token = { access_token: 'access-fixture', refresh_token: 'refresh-fixture', expires_in: 3600 };
 function storage() { const data = new Map(); return { getItem: k => data.get(k), setItem: (k, v) => data.set(k, String(v)), removeItem: k => data.delete(k), data }; }
-const googleUser = { id: 'google-fixture', email: 'fixture@gmail.example', app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: { full_name: '  虛構同學  ' } };
+const googleUser = { id: 'google-fixture', email: 'fixture@gmail.example', app_metadata: { provider: 'google', providers: ['google'] }, user_metadata: { full_name: '  虛構同學Ming-Hsu Lin  ' } };
 const member = { id: 'google-fixture', student_id: null, name: '虛構同學', teaching_group: '會員', original_class: '', original_seat_number: '', active: true, account_type: 'member', county: '新北市', school_name: '虛構高中', login_email_bound_at: '2026-12-14T00:00:00Z' };
 
 async function main() {
@@ -45,7 +45,7 @@ async function main() {
   assert.deepEqual(JSON.parse(exchange.options.body), { auth_code: 'code-fixture', code_verifier: verifier });
   assert.equal(client.hasOAuthPending(), false, 'verifier is single use');
   assert.equal(client.current, null);
-  assert.deepEqual(client.pendingSignup, { email: 'fixture@gmail.example', name: '虛構同學' });
+  assert.deepEqual(client.pendingSignup, { email: 'fixture@gmail.example', name: '虛構同學' }, 'the English part of the Google name is not prefilled');
   await assert.rejects(client.readTracking('google-fixture'), /完成註冊/);
   // 重新整理頁面後仍記得要補填。
   const reload = createClient({ config, storage: saved, fetcher });
@@ -192,7 +192,7 @@ async function main() {
   // 每個載入登入模組的頁面都用同一版，避免瀏覽器混用新舊檔案。
   for (const page of ['index.html', 'login/index.html', 'teacher/index.html', 'explore/curiosity/index.html']) {
     const html = fs.readFileSync(path.join(__dirname, '../site', page), 'utf8');
-    for (const name of ['student-auth.js', 'student-supabase.js']) assert.match(html, new RegExp(name.replace('.', '\\.') + '\\?v=20261215-google-link'), page + ' ' + name);
+    for (const name of ['student-auth.js', 'student-supabase.js']) assert.match(html, new RegExp(name.replace('.', '\\.') + '\\?v=20261221-chinese-name'), page + ' ' + name);
   }
   const link = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261215100000_link_google.sql'), 'utf8');
   assert.match(link, /revoke all on function public\.student_link_google\(boolean, text\) from public, anon;/);
