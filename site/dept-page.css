@@ -1,43 +1,140 @@
-/* 校系靜態頁（site/dept/，由 tools/build_dept_pages.js 產生）。表格樣式沿用 styles.css、special.css 的詳情頁樣式。 */
-.dept-page { background: #f5f8fc; }
-.dept-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: var(--side); color: #fff; }
-.dept-top a { color: #fff; text-decoration: none; }
-.dept-brand { font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
-.dept-top nav { display: flex; gap: 16px; font-size: 14px; }
-.dept-top nav a { opacity: .85; white-space: nowrap; }
-.dept-top nav a:hover { opacity: 1; }
-.dept-main { max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; }
-.dept-crumb { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 13px; }
-.dept-crumb a { color: var(--blue); text-decoration: none; }
-.dept-head { margin: 14px 0 16px; }
-.dept-meta { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
-.dept-head h1 { margin: 0; font-size: 24px; line-height: 1.35; }
-.dept-head h1 span { display: inline-block; }
-.dept-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.dept-cta { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-action); background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
-.dept-cta.is-primary { border-color: var(--teal); background: var(--teal); color: #fff; }
-.dept-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(14, 143, 145, .08); color: var(--ink); font-size: 14px; line-height: 1.6; }
-.dept-changes, .dept-siblings, .dept-detail .detail-section { margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-.dept-changes h2, .dept-siblings h2 { margin: 0 0 8px; font-size: 16px; }
-.dept-changes ul { margin: 0; padding-left: 18px; line-height: 1.8; }
+/* 校系靜態頁（site/dept/，由 tools/build_dept_pages.js 產生）。
+   頁首用 site-header.css、頁尾同主站 .site-foot；表格樣式沿用 styles.css、special.css 的詳情頁樣式。
+   改了這個檔，要換 build_dept_pages.js 的 ASSET_VERSION。 */
+.dept-page { --page: #f6f5f1; --page-line: #e4e2da; --night: #13202d; --mint: #3fb6a6; --mint-ink: #0d2a2a; --brand: #137d73; --brand-ink: #0b5a52; --soft-ink: #5d6966;
+  min-height: 100vh; display: flex; flex-direction: column; background: var(--page); color: var(--ink); }
+.dept-page .site-nav a.is-current { color: #fff; font-weight: 700; background: var(--night); }
+/* styles.css 的 .brand（主站舊側欄）會蓋過 site-header.css，這裡改回來。 */
+.dept-page .site-header .brand { width: auto; }
+.dept-page .site-header .brand-mark { display: grid; place-items: center; margin-top: 0; color: #fff; }
+.dept-page .site-header .brand-text { display: block; margin-top: 0; color: var(--ink); font-size: inherit; }
+
+.dept-main { width: 100%; max-width: 1120px; margin: 0 auto; padding: 24px 40px 72px; flex: 1 0 auto; }
+.dept-page.is-detail .dept-main { max-width: 880px; }
+
+/* 導覽路徑 */
+.dept-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #6b7471; font-size: 13px; }
+.dept-crumb a { color: var(--brand-ink); text-decoration: none; }
+.dept-crumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dept-crumb [aria-hidden] { color: #b5bab7; }
+
+/* 入口頁：主視覺 */
+.dept-hero { position: relative; margin: 18px 0 36px; padding: 44px 48px 40px; border-radius: 24px; background: var(--night); color: #fff; overflow: hidden; isolation: isolate; }
+.dept-hero::before, .dept-hero::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; }
+.dept-hero::before { width: 360px; height: 360px; right: -90px; top: -150px; background: radial-gradient(circle, rgba(63, 182, 166, .38), rgba(63, 182, 166, 0) 70%); }
+.dept-hero::after { width: 180px; height: 180px; right: 120px; bottom: -110px; border: 1px solid rgba(255, 255, 255, .1); }
+.dept-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 5px 12px; border-radius: 999px; background: rgba(63, 182, 166, .16); color: #8fe0d3; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.dept-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
+.dept-hero h1 { margin: 16px 0 12px; font-size: 36px; line-height: 1.3; letter-spacing: .03em; }
+.dept-lead { max-width: 560px; margin: 0; color: #c5d3d0; font-size: 15px; line-height: 1.85; }
+.dept-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.dept-hero .dept-cta { border-color: rgba(255, 255, 255, .28); background: transparent; color: #fff; }
+.dept-hero .dept-cta:hover { background: rgba(255, 255, 255, .08); }
+.dept-hero .dept-cta.is-primary { border-color: var(--mint); background: var(--mint); color: var(--mint-ink); }
+.dept-hero .dept-cta.is-primary:hover { background: #4fc2b3; }
+
+.dept-section-title { margin: 0 0 14px; color: #26303b; font-size: 17px; letter-spacing: .04em; }
+
+/* 入口頁：管道卡片 */
+.dept-channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.dept-channel { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 22px 24px 18px; border: 1px solid var(--page-line); border-radius: 18px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 1px 2px #17202d0d; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.dept-channel:hover { border-color: var(--mint); box-shadow: 0 16px 32px -20px #17202d59; transform: translateY(-2px); }
+.dept-channel:focus-visible, .dept-list a:focus-visible, .dept-tabs a:focus-visible, .dept-cta:focus-visible, .dept-siblings a:focus-visible { outline: 3px solid #c28a28; outline-offset: 2px; }
+.dept-channel-year { color: #6b7471; font-size: 12px; font-weight: 600; letter-spacing: .06em; }
+.dept-channel b { font-size: 22px; letter-spacing: .05em; }
+.dept-channel-about { color: var(--soft-ink); font-size: 14px; line-height: 1.65; }
+.dept-channel-stats { display: flex; gap: 18px; margin-top: 12px; padding-top: 14px; border-top: 1px dashed var(--page-line); color: var(--soft-ink); font-size: 13px; }
+.dept-channel-stats strong, .dept-stats strong { margin-right: 3px; color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; }
+.dept-channel-go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; color: var(--brand-ink); font-size: 14px; font-weight: 700; }
+.dept-channel-go svg { transition: transform .15s; }
+.dept-channel:hover .dept-channel-go svg { transform: translateX(3px); }
+
+/* 標題區 */
+.dept-head { margin: 18px 0 20px; }
+.dept-meta { margin: 0 0 6px; color: #6b7471; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.dept-head h1 { margin: 0; font-size: 30px; line-height: 1.35; letter-spacing: .02em; }
+.dept-head h1 span { display: inline-block; color: var(--soft-ink); font-weight: 700; }
+.dept-stats { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 0; color: var(--soft-ink); font-size: 14px; }
+
+/* 管道分頁 */
+.dept-tabs { display: flex; gap: 2px; width: max-content; max-width: 100%; margin: 0 0 18px; padding: 4px; border: 1px solid var(--page-line); border-radius: 999px; background: #fff; box-shadow: 0 1px 2px #17202d0d; overflow-x: auto; scrollbar-width: none; }
+.dept-tabs::-webkit-scrollbar { display: none; }
+.dept-tabs a, .dept-tabs span { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px; color: #26303b; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.dept-tabs a:hover { background: #f1f0eb; }
+.dept-tabs a[aria-current] { background: var(--night); color: #fff; font-weight: 700; }
+.dept-tabs .is-missing { color: #b0b5b2; cursor: default; }
+.dept-siblings .dept-tabs { margin: 0; box-shadow: none; background: var(--page); }
+
+/* 搜尋 */
+.dept-filter { margin: 0 0 6px; }
+.dept-filter input { width: 100%; max-width: 440px; min-height: 46px; padding: 0 16px 0 44px; border: 1px solid #d9d6cc; border-radius: 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7471' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") no-repeat 15px center / 18px; color: var(--ink); font: inherit; font-size: 15px; }
+.dept-filter input:focus { border-color: var(--mint); outline: 3px solid rgba(63, 182, 166, .25); outline-offset: 0; }
+.dept-empty { margin: 18px 0 0; padding: 18px; border: 1px dashed #d9d6cc; border-radius: 14px; color: #6b7471; text-align: center; }
+
+/* 清單 */
+.dept-group { margin: 24px 0 0; }
+.dept-group h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; color: #26303b; font-size: 15px; letter-spacing: .04em; }
+.dept-group h2 small { color: #6b7471; font-size: 13px; font-weight: 500; letter-spacing: 0; }
+.dept-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.dept-group .dept-list { margin-top: 0; }
+.dept-list.is-schools { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+.dept-list li { min-width: 0; }
+.dept-list a { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; height: 100%; padding: 13px 34px 13px 16px; border: 1px solid var(--page-line); border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s, background .15s; }
+.dept-list a::after { content: ''; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; border-top: 2px solid #b5bab7; border-right: 2px solid #b5bab7; transform: translateY(-50%) rotate(45deg); transition: border-color .15s, right .15s; }
+.dept-list a:hover { border-color: var(--mint); background: #fbfefd; }
+.dept-list a:hover::after { right: 12px; border-color: var(--brand); }
+.dept-list b { font-size: 15px; line-height: 1.45; }
+.dept-list small { color: #6b7471; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* 校系頁 */
+.dept-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.dept-cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #cfccc2; border-radius: var(--radius-action); background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+.dept-cta:hover { background: #f1f0eb; }
+.dept-cta.is-primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+.dept-cta.is-primary:hover { background: #0f675f; }
+.dept-note { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--mint); border-radius: 4px 12px 12px 4px; background: #e3f2ee; color: var(--mint-ink); font-size: 14px; line-height: 1.7; }
+.dept-changes, .dept-siblings, .dept-detail .detail-section { margin: 0 0 14px; padding: 18px 20px; border: 1px solid var(--page-line); border-radius: 16px; background: #fff; box-shadow: 0 1px 2px #17202d0d; }
+.dept-changes h2, .dept-siblings h2 { margin: 0 0 12px; font-size: 16px; letter-spacing: .03em; }
+.dept-changes ul { margin: 0; padding-left: 18px; line-height: 1.85; }
 .dept-changes b { margin-right: 8px; }
 .dept-detail { padding: 0; overflow: visible; }
-.dept-siblings ul { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
-.dept-siblings a, .dept-updated a { color: var(--blue); }
-.dept-updated { color: var(--muted); font-size: 13px; }
-.dept-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.dept-list.is-schools { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.dept-list a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); text-decoration: none; }
-.dept-list a:hover { border-color: var(--teal); }
-.dept-list small { color: var(--muted); }
-.dept-foot { padding: 20px 16px 32px; color: var(--muted); font-size: 13px; text-align: center; }
-.dept-foot a { color: var(--blue); }
-@media (max-width: 560px) {
-  .dept-top { padding: 10px 14px; }
-  .dept-top nav { gap: 12px; font-size: 13px; }
-  .dept-top nav a:last-child { display: none; }
-  .dept-head h1 { font-size: 21px; }
-  .dept-changes, .dept-siblings, .dept-detail .detail-section { padding: 12px; }
-}
+.dept-siblings ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dept-siblings ul a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 13px; border: 1px solid var(--page-line); border-radius: 999px; background: var(--page); color: #26303b; font-size: 13.5px; text-decoration: none; }
+.dept-siblings ul a:hover { border-color: var(--mint); background: #fff; color: var(--brand-ink); }
+.dept-updated { margin: 18px 0 0; color: #6b7471; font-size: 13px; }
 .dept-detail .sp-footnote { margin: -4px 4px 14px; color: var(--muted); font-size: 13px; }
 .dept-detail .sp-footnote a { color: var(--blue); }
+
+/* 頁尾：同主站 layout.css 的 .site-foot */
+.dept-page .site-foot { background: var(--night); color: #b8c7c4; }
+.dept-page .site-foot-inner { max-width: 1280px; margin: 0 auto; padding: 36px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 48px; font-size: 14px; }
+.dept-page .site-foot-inner > div { display: flex; flex-direction: column; gap: 8px; }
+.dept-page .site-foot strong { color: #fff; font-size: 16px; letter-spacing: .04em; }
+.dept-page .site-foot a { color: #d6e4e1; }
+.dept-page .site-foot a:hover { color: #fff; }
+
+@media (max-width: 1020px) {
+  .dept-main { padding: 20px 24px 56px; }
+  .dept-page .site-nav a.is-current { background: var(--night); color: #fff; }}
+@media (max-width: 720px) {
+  .dept-main { padding: 14px 16px 48px; }
+  .dept-hero { margin: 14px 0 28px; padding: 30px 22px 26px; border-radius: 20px; }
+  .dept-hero h1 { font-size: 27px; }
+  .dept-lead { font-size: 14px; }
+  .dept-hero-actions, .dept-actions { flex-wrap: nowrap; gap: 8px; margin-top: 18px; }
+  .dept-cta { min-height: 38px; padding: 0 14px; font-size: 13.5px; white-space: nowrap; }
+  .dept-channels { grid-template-columns: 1fr; gap: 10px; }
+  .dept-channel { padding: 18px 18px 14px; }
+  .dept-head h1 { font-size: 23px; }
+  .dept-tabs { width: auto; margin-right: -16px; border-radius: 999px 0 0 999px; border-right: 0; }
+  .dept-siblings .dept-tabs { margin-right: 0; border-radius: 999px; border-right: 1px solid var(--page-line); }
+  .dept-list { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dept-list.is-schools { grid-template-columns: 1fr 1fr; }
+  .dept-list a { padding: 12px 28px 12px 13px; }
+  .dept-list a::after { right: 12px; }
+  .dept-changes, .dept-siblings, .dept-detail .detail-section { padding: 14px; }
+  .dept-page .site-foot-inner { padding: 28px 16px; }
+}
+@media (max-width: 380px) {
+  .dept-list, .dept-list.is-schools { grid-template-columns: 1fr; }
+}

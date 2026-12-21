@@ -2,10 +2,9 @@
 .student-account-entry:hover{background:#e1eee7;color:#124a43}
 .student-account-entry:focus-visible{outline:3px solid #c28a28;outline-offset:3px}
 .student-account-entry svg{width:17px;height:17px;flex:none}
-/* 手機選單：登入和聯絡作者並排成最後一行（聯絡作者隱藏時登入佔滿整行） */
-@media(max-width:1020px){.top-nav .student-account-entry,.site-nav .student-account-entry{min-height:44px;border-radius:12px;margin:0}
-.top-nav .student-account-entry:has(+ .nav-support[hidden]),.site-nav .student-account-entry:has(+ .nav-support[hidden]){grid-column:1/-1}
-.top-nav .nav-support,.site-nav .nav-support{min-height:44px;border-radius:12px}}
+/* 手機選單：每列 3 格，五個頁面＋登入剛好兩列；回報錯誤出現時另佔一整列 */
+@media(max-width:1020px){.top-nav .student-account-entry,.site-nav .student-account-entry{min-height:44px;padding:0 6px;border-radius:12px;margin:0}
+.top-nav .nav-support,.site-nav .nav-support{grid-column:1/-1;min-height:44px;border-radius:12px}}
 
 /* 登入／帳號／連結視窗：同一套版面。間距一律 12px，按鈕 44px，次要動作用文字連結。 */
 html.student-dialog-open, html.student-contact-open { overflow:hidden; scrollbar-gutter:stable; }
