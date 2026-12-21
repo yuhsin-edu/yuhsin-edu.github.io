@@ -116,7 +116,7 @@ function siteHeader(up) {
    <div class="site-header-inner">
     <a class="brand" href="${up}"><span class="brand-mark">Y</span><span class="brand-text"><strong>YUHSIN</strong><small>祐馨升學網</small></span></a>
     <button class="site-menu" id="siteMenu" type="button" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>選單</span></button>
-    <nav class="site-nav" id="siteNav" aria-label="主選單"><div class="nav-group"><a class="nav-primary" href="${up}explore/curiosity/">學群探索</a><a href="${up}#explorer">十八學群</a><a class="is-current" href="${up}#workbench">校系查詢</a><a href="${up}#placement">落點分析</a><a href="${up}#compare">追蹤清單</a></div>${account}</nav>
+    <nav class="site-nav" id="siteNav" aria-label="主選單"><div class="nav-group"><a class="is-current" href="${up}#workbench">校系查詢</a><a href="${up}#placement">落點分析</a><a href="${up}#explorer">十八學群</a><a class="nav-primary" href="${up}explore/curiosity/">學群探索</a><a href="${up}#compare">追蹤清單</a></div>${account}</nav>
    </div>
   </header>`;
 }
@@ -128,11 +128,11 @@ function siteFooter(up) {
         <strong>YUHSIN 祐馨升學網</strong>
         <span>內容與題庫 © 2026 李祐馨，版權所有</span>
         <a href="${up}dept/">校系一覽（依管道、學校）</a>
-        <a href="${up}privacy/">隱私權政策</a>
       </div>
       <div>
         <span>資料整理自各招生委員會公告</span>
         <span>實際以各校官方簡章為準</span>
+        <a href="${up}privacy/">隱私權政策</a>
       </div>
     </div>
   </footer>`;
