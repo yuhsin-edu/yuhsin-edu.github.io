@@ -38,11 +38,11 @@ for (const [key, slug] of [['personal_application', 'apply'], ['star_recommendat
   // 每個學校頁列出該校全部校系。
   for (const entry of fs.readdirSync(path.join(dept, slug)).filter((name) => name.startsWith('school-'))) {
     const html = read(`${slug}/${entry}/index.html`);
-    const links = [...html.matchAll(/<li><a href="\.\.\/([^/]+)\//g)].map((m) => m[1]);
+    const links = [...html.matchAll(/<li[^>]*><a href="\.\.\/([^/]+)\//g)].map((m) => m[1]);
     links.forEach((link) => assert(fs.existsSync(path.join(dept, slug, link, 'index.html')), `${slug}/${entry} → ${link}`));
   }
   const listed = fs.readdirSync(path.join(dept, slug)).filter((name) => name.startsWith('school-'))
-    .reduce((sum, entry) => sum + [...read(`${slug}/${entry}/index.html`).matchAll(/<li><a href="\.\.\//g)].length, 0);
+    .reduce((sum, entry) => sum + [...read(`${slug}/${entry}/index.html`).matchAll(/<li[^>]*><a href="\.\.\//g)].length, 0);
   assert.equal(listed, current.length, `${key} 學校頁沒有列出全部校系`);
   // 轉址頁指向存在的校系頁，且不會蓋掉今年的校系頁。
   const codes = new Set(keys.values());

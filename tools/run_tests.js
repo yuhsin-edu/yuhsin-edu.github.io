@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const TIMEOUT_MS = 90000;
+// test_dept_pages.js 要重建約 7000 個校系頁，慢的電腦要 90 秒左右，留足時間。
+const TIMEOUT_MS = 180000;
 const files = fs.readdirSync(__dirname).filter(name => /^(test_|check-).*\.(js|mjs)$/.test(name)).sort();
 const failed = [];
 
