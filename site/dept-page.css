@@ -33,7 +33,7 @@
 .dept-hero .dept-cta.is-primary { border-color: var(--mint); background: var(--mint); color: var(--mint-ink); }
 .dept-hero .dept-cta.is-primary:hover { background: #4fc2b3; }
 
-.dept-section-title { margin: 0 0 14px; color: #26303b; font-size: 17px; letter-spacing: .04em; }
+.dept-section-title { margin: 0 0 14px; color: #26303b; font-size: 17px; letter-spacing: .04em; scroll-margin-top: 96px; }
 
 /* 入口頁：管道卡片 */
 .dept-channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }

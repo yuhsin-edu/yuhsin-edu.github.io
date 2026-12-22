@@ -18,11 +18,9 @@ if (!/class="brand" type="button" data-view="overview"/.test(html)) fail("The br
 if (!/id="topbarMenu"[^>]*aria-controls="primaryNav"/.test(html)) fail("Phones need a menu button for the top navigation.");
 if (!/class="home-spot"[\s\S]*?class="home-cta" href="\.\/explore\/curiosity\/"/.test(html)) fail("Homepage hero should start the curiosity explorer.");
 if (!/data-home-entry="group-explorer"/.test(html)) fail("Homepage should link to 十八學群.");
-// 2026-12-22：校系卡片改成「找學校」＋「找管道」，直接連到 dept/ 的校系頁。
-if (!/class="home-school" href="\.\/dept\/school\/"/.test(html)) fail("Homepage school card should link to 找學校.");
-["special", "star", "apply", "tech", "dist"].forEach((slug) => {
-  if (!new RegExp(`class="home-channels"[\\s\\S]*?href="\\./dept/${slug}/"`).test(html)) fail(`Homepage school card should link to dept/${slug}/.`);
-});
+// 2026-12-22：校系卡片分成左右兩半「找學校」「找管道」，連到 dept/ 的校系頁。
+if (!/class="home-find" href="\.\/dept\/school\/"/.test(html)) fail("Homepage school card should link to 找學校.");
+if (!/class="home-find" href="\.\/dept\/#channels"/.test(html)) fail("Homepage school card should link to 找管道.");
 if (!/id="about"[\s\S]*?讓學生成為<br>自己未來的主人/.test(html)) fail("Homepage should introduce the author.");
 if (!/id="aboutActions"[^>]*hidden/.test(html) || !/function setupContactLinks/.test(app)) fail("Contact buttons should stay hidden until contact-config.js is filled.");
 if (!/class="site-foot"[\s\S]*?id="sideRecordCount"/.test(html)) fail("Footer should show the data status.");

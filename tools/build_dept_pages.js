@@ -37,7 +37,7 @@ const CHANNELS = [
     blurb: '招生對象、甄選方式與重要日期' },
 ];
 // 改了 dept-page.css / dept-page.js 或頁首頁尾，要換這個版本號，訪客才不會拿到舊檔。
-const ASSET_VERSION = '20261221-dept4';
+const ASSET_VERSION = '20261222-dept5';
 
 // ── 載入網站詳情頁的函式 ──
 // 取出 app.js 所有最上層的 function，在獨立環境執行；用到的最上層常數在第一次被用到時才取出來。
@@ -540,7 +540,7 @@ ${detail}
         <a class="dept-cta" href="../#placement">算落點</a>
       </div>
     </section>
-    <h2 class="dept-section-title">或選一個入學管道</h2>
+    <h2 class="dept-section-title" id="channels">選一個入學管道</h2>
     <ul class="dept-channels">${channelSummaries.map(({ channel, year, schools, count }) => `<li><a class="dept-channel" href="${channel.slug}/"><span class="dept-channel-year">${year} 學年度</span><b>${channel.name}</b><span class="dept-channel-about">${escapeHtml(channel.blurb)}</span><span class="dept-channel-stats"><span><strong>${schools}</strong> 所學校</span><span><strong>${count}</strong> 個校系</span></span><span class="dept-channel-go">看學校清單<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>`).join('')}</ul>`,
   }));
   urls.push(`${SITE_URL}dept/`);
