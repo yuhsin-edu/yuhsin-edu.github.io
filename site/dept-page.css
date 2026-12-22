@@ -37,6 +37,9 @@
 
 /* 入口頁：管道卡片 */
 .dept-channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+/* 校系頁：管道卡片排成一行（幾個管道就幾欄），平板改兩欄，手機一欄。 */
+.dept-channels.is-row { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+@media (max-width: 960px) { .dept-channels.is-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dept-channel { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 22px 24px 18px; border: 1px solid var(--page-line); border-radius: 18px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 1px 2px #17202d0d; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .dept-channel:hover { border-color: var(--mint); box-shadow: 0 16px 32px -20px #17202d59; transform: translateY(-2px); }
 .dept-channel:focus-visible, .dept-list a:focus-visible, .dept-tabs a:focus-visible, .dept-cta:focus-visible, .dept-siblings a:focus-visible { outline: 3px solid #c28a28; outline-offset: 2px; }
@@ -55,6 +58,10 @@
 .dept-head h1 { margin: 0; font-size: 30px; line-height: 1.35; letter-spacing: .02em; }
 .dept-head h1 span { display: inline-block; color: var(--soft-ink); font-weight: 700; }
 .dept-stats { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 0; color: var(--soft-ink); font-size: 14px; }
+/* 清單頁的標題列：標題與數字同一行，下面一行小字（學年度、管道）。 */
+.dept-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; }
+.dept-bar .dept-stats { margin: 0; gap: 4px 16px; }
+.dept-years { margin: 6px 0 0; color: #6b7471; font-size: 13px; letter-spacing: .03em; }
 
 /* 管道分頁 */
 .dept-tabs { display: flex; gap: 2px; width: max-content; max-width: 100%; margin: 0 0 18px; padding: 4px; border: 1px solid var(--page-line); border-radius: 999px; background: #fff; box-shadow: 0 1px 2px #17202d0d; overflow-x: auto; scrollbar-width: none; }
@@ -123,7 +130,7 @@
   .dept-lead { font-size: 14px; }
   .dept-hero-actions, .dept-actions { flex-wrap: nowrap; gap: 8px; margin-top: 18px; }
   .dept-cta { min-height: 38px; padding: 0 14px; font-size: 13.5px; white-space: nowrap; }
-  .dept-channels { grid-template-columns: 1fr; gap: 10px; }
+  .dept-channels, .dept-channels.is-row { grid-template-columns: 1fr; gap: 10px; }
   .dept-channel { padding: 18px 18px 14px; }
   .dept-head h1 { font-size: 23px; }
   .dept-tabs { width: auto; margin-right: -16px; border-radius: 999px 0 0 999px; border-right: 0; }

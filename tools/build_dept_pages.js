@@ -37,7 +37,7 @@ const CHANNELS = [
     blurb: '招生對象、甄選方式與重要日期' },
 ];
 // 改了 dept-page.css / dept-page.js 或頁首頁尾，要換這個版本號，訪客才不會拿到舊檔。
-const ASSET_VERSION = '20261222-dept5';
+const ASSET_VERSION = '20261222-dept6';
 
 // ── 載入網站詳情頁的函式 ──
 // 取出 app.js 所有最上層的 function，在獨立環境執行；用到的最上層常數在第一次被用到時才取出來。
@@ -413,7 +413,7 @@ ${detail}
       <p class="dept-stats"><span><strong>${school.records.length}</strong> 個校系</span>${quotaTotal ? `<span><strong>${quotaTotal}</strong> 個名額</span>` : ''}</p>
     </header>
     ${schoolTabs(school.name, channel.slug, '../../')}
-    ${school.records.length > 8 ? filterBox('搜尋科系，例如：資工、護理', '搜尋這所學校的科系', '這所學校沒有符合的科系。') : ''}
+    ${school.records.length > 8 ? filterBox('搜尋科系', '搜尋這所學校的科系', '這所學校沒有符合的科系。') : ''}
     <ul class="dept-list">${school.records.map((record) => `<li data-dept-item="${escapeHtml(searchKey(record.departmentName, planOf(record), record.programCode))}"><a href="../${escapeHtml(keys.get(record))}/"><b>${escapeHtml(record.departmentName)}${escapeHtml(planOf(record))}</b><small>名額 ${escapeHtml(record.quota || '—')}${record.programCode ? `<span aria-hidden="true">・</span>代碼 ${escapeHtml(record.programCode)}` : ''}</small></a></li>`).join('')}</ul>`,
       }));
       urls.push(url);
@@ -429,12 +429,11 @@ ${detail}
       jsonLd: crumbLd([['祐馨升學網', SITE_URL], ['校系一覽', `${SITE_URL}dept/`], [channel.name, '']]),
       body: `    ${breadcrumb([['祐馨升學網', '../../'], ['校系一覽', '../'], [channel.name, '']])}
     <header class="dept-head">
-      <p class="dept-meta">${year} 學年度</p>
-      <h1>${channel.name}校系一覽</h1>
-      <p class="dept-stats"><span><strong>${schoolList.length}</strong> 所學校</span><span><strong>${current.length}</strong> 個校系</span></p>
+      <div class="dept-bar"><h1>${channel.name}校系一覽</h1><p class="dept-stats"><span><strong>${schoolList.length}</strong> 所學校</span><span><strong>${current.length}</strong> 個校系</span></p></div>
+      <p class="dept-years">${year} 學年度</p>
     </header>
     ${channelTabs(channel.slug, (item) => `../${item.slug}/`)}
-    ${filterBox('搜尋學校，例如：成功、清華、科技', '搜尋學校', '找不到符合的學校。')}
+    ${filterBox('搜尋學校', '搜尋學校', '找不到符合的學校。')}
     ${[['公立學校', schoolList.filter((school) => isPublicSchool(school.name))], ['私立學校', schoolList.filter((school) => !isPublicSchool(school.name))]].filter(([, list]) => list.length).map(([label, list]) => `<section class="dept-group" data-dept-group>
       <h2>${label}<small>${list.length} 所</small></h2>
       <ul class="dept-list is-schools">${list.map((school) => `<li data-dept-item="${escapeHtml(searchKey(school.name, shortSchool(school.name), school.code))}"><a href="school-${escapeHtml(school.slug)}/"><b>${escapeHtml(shortSchool(school.name))}</b><small>${school.records.length} 個校系</small></a></li>`).join('')}</ul>
@@ -446,8 +445,7 @@ ${detail}
 
   // ── 找學校 ──
   let schoolPages = 0;
-  const yearsLine = prepared.map(({ channel, year }) => `${channel.name} ${year}`).join('・');
-  const yearNote = `<p class="dept-note">各管道都用最新公布的學年度：${yearsLine}。還沒公布新年度簡章的管道，先列前一年的資料。</p>`;
+  const yearsLine = prepared.map(({ channel, year }) => `${channel.short} ${year}`).join('・');
   // 大學依學校代碼排在前，科大（只有四技代碼）在後，最後是只有特選的學校。
   const schoolOrder = (school) => (school.codes.apply || school.codes.star || school.codes.dist ? [0, school.codes.apply || school.codes.star || school.codes.dist] : school.codes.tech ? [1, school.codes.tech] : [2, '']);
   const schoolIndex = [...allSchools.values()].sort((a, b) => {
@@ -463,12 +461,10 @@ ${detail}
     jsonLd: crumbLd([['祐馨升學網', SITE_URL], ['校系一覽', `${SITE_URL}dept/`], ['找學校', '']]),
     body: `    ${breadcrumb([['祐馨升學網', '../../'], ['校系一覽', '../'], ['找學校', '']])}
     <header class="dept-head">
-      <p class="dept-meta">學校 → 校系 → 入學管道</p>
-      <h1>找學校</h1>
-      <p class="dept-stats"><span><strong>${schoolIndex.length}</strong> 所學校</span><span><strong>${deptTotal}</strong> 個校系</span></p>
-      ${yearNote}
+      <div class="dept-bar"><h1>找學校</h1><p class="dept-stats"><span><strong>${schoolIndex.length}</strong> 所學校</span><span><strong>${deptTotal}</strong> 個校系</span></p></div>
+      <p class="dept-years" title="還沒公布新年度簡章的管道，先列前一年的資料">各管道最新學年度：${yearsLine}</p>
     </header>
-    ${filterBox('搜尋學校，例如：成功、清華、科技', '搜尋學校', '找不到符合的學校。')}
+    ${filterBox('搜尋學校', '搜尋學校', '找不到符合的學校。')}
     ${[['公立學校', schoolIndex.filter((school) => isPublicSchool(school.name))], ['私立學校', schoolIndex.filter((school) => !isPublicSchool(school.name))]].filter(([, list]) => list.length).map(([label, list]) => `<section class="dept-group" data-dept-group>
       <h2>${label}<small>${list.length} 所</small></h2>
       <ul class="dept-list is-schools">${list.map((school) => `<li data-dept-item="${escapeHtml(searchKey(school.name, shortSchool(school.name), ...Object.values(school.codes)))}"><a href="${escapeHtml(school.slug)}/"><b>${escapeHtml(shortSchool(school.name))}</b><small>${school.depts.size} 個校系</small></a></li>`).join('')}</ul>
@@ -487,11 +483,10 @@ ${detail}
       jsonLd: crumbLd([['祐馨升學網', SITE_URL], ['校系一覽', `${SITE_URL}dept/`], ['找學校', `${SITE_URL}dept/school/`], [short, '']]),
       body: `    ${breadcrumb([['祐馨升學網', '../../../'], ['校系一覽', '../../'], ['找學校', '../'], [short, '']])}
     <header class="dept-head">
-      <p class="dept-meta">${school.channels.map((channel) => channel.name).join('・')}</p>
-      <h1>${escapeHtml(school.name)}</h1>
-      <p class="dept-stats"><span><strong>${school.depts.size}</strong> 個校系</span><span><strong>${school.channels.length}</strong> 個入學管道</span></p>
+      <div class="dept-bar"><h1>${escapeHtml(school.name)}</h1><p class="dept-stats"><span><strong>${school.depts.size}</strong> 個校系</span></p></div>
+      <p class="dept-years">${school.channels.map((channel) => channel.name).join('・')}</p>
     </header>
-    ${school.depts.size > 8 ? filterBox('搜尋科系，例如：資工、護理', '搜尋這所學校的科系', '這所學校沒有符合的科系。') : ''}
+    ${school.depts.size > 8 ? filterBox('搜尋科系', '搜尋這所學校的科系', '這所學校沒有符合的科系。') : ''}
     <ul class="dept-list">${school.deptList.map((dept) => `<li data-dept-item="${escapeHtml(searchKey(dept.name, ...dept.entries.map((entry) => entry.record.programCode)))}"><a href="${escapeHtml(dept.slug)}/"><b>${escapeHtml(dept.name)}</b><small>${dept.channels.map((channel) => channel.short).join('・')}</small></a></li>`).join('')}</ul>`,
     }));
     urls.push(schoolUrl);
@@ -515,7 +510,7 @@ ${detail}
       <h1>${escapeHtml(school.name)} <span>${escapeHtml(dept.name)}</span></h1>
     </header>
     <h2 class="dept-section-title">選一個入學管道</h2>
-    <ul class="dept-channels">${dept.entries.map(card).join('')}</ul>
+    <ul class="dept-channels is-row" style="--cols:${dept.entries.length}">${dept.entries.map(card).join('')}</ul>
     <p class="dept-updated">各管道都用最新公布的學年度。資料更新：${today}</p>`,
       }));
       urls.push(deptUrl);
