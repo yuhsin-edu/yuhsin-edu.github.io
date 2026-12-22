@@ -40,6 +40,21 @@
 /* 校系頁：管道卡片排成一行（幾個管道就幾欄），平板改兩欄，手機一欄。 */
 .dept-channels.is-row { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
 @media (max-width: 960px) { .dept-channels.is-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dept-channel b small { color: var(--soft-ink); font-size: .8em; font-weight: 700; }
+/* 校系頁（有分組）：每個管道一段，段內各組一張小卡。 */
+.dept-route { margin: 0 0 22px; }
+.dept-route-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0 0 10px; }
+.dept-route-head h2 { margin: 0; font-size: 19px; letter-spacing: .04em; }
+.dept-route-head span { color: #6b7471; font-size: 13px; }
+.dept-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.dept-channel.is-group { gap: 4px; padding: 16px 18px 14px; border-radius: 14px; }
+.dept-channel.is-group b { font-size: 16px; }
+.dept-channel.is-group .dept-channel-stats { margin-top: 2px; padding-top: 0; border-top: 0; }
+@media (max-width: 720px) {
+  .dept-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dept-channel.is-group { padding: 12px 14px 10px; }
+  .dept-channel.is-group .dept-channel-stats > span + span { display: none; }
+}
 .dept-channel { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 22px 24px 18px; border: 1px solid var(--page-line); border-radius: 18px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 1px 2px #17202d0d; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .dept-channel:hover { border-color: var(--mint); box-shadow: 0 16px 32px -20px #17202d59; transform: translateY(-2px); }
 .dept-channel:focus-visible, .dept-list a:focus-visible, .dept-tabs a:focus-visible, .dept-cta:focus-visible, .dept-siblings a:focus-visible { outline: 3px solid #c28a28; outline-offset: 2px; }

@@ -80,7 +80,7 @@ for (const slug of schoolLinks) {
   assert(depts.length > 0, `school/${slug} 沒有校系`);
   for (const deptSlug of depts) {
     const page = read(`school/${slug}/${deptSlug}/index.html`);
-    const targets = [...page.matchAll(/class="dept-channel" href="\.\.\/\.\.\/\.\.\/([^/]+)\/([^/]+)\//g)];
+    const targets = [...page.matchAll(/class="dept-channel(?: is-group)?" href="\.\.\/\.\.\/\.\.\/([^/]+)\/([^/]+)\//g)];
     assert(targets.length > 0, `school/${slug}/${deptSlug} 沒有管道`);
     targets.forEach(([, channel, key]) => assert(fs.existsSync(path.join(dept, channel, key, 'index.html')), `school/${slug}/${deptSlug} → ${channel}/${key}`));
     covered += targets.length;
