@@ -37,7 +37,7 @@ const CHANNELS = [
     blurb: '招生對象、甄選方式與重要日期' },
 ];
 // 改了 dept-page.css / dept-page.js 或頁首頁尾，要換這個版本號，訪客才不會拿到舊檔。
-const ASSET_VERSION = '20261222-dept6';
+const ASSET_VERSION = '20261222-dept7';
 
 // ── 載入網站詳情頁的函式 ──
 // 取出 app.js 所有最上層的 function，在獨立環境執行；用到的最上層常數在第一次被用到時才取出來。
@@ -445,7 +445,6 @@ ${detail}
 
   // ── 找學校 ──
   let schoolPages = 0;
-  const yearsLine = prepared.map(({ channel, year }) => `${channel.short} ${year}`).join('・');
   // 大學依學校代碼排在前，科大（只有四技代碼）在後，最後是只有特選的學校。
   const schoolOrder = (school) => (school.codes.apply || school.codes.star || school.codes.dist ? [0, school.codes.apply || school.codes.star || school.codes.dist] : school.codes.tech ? [1, school.codes.tech] : [2, '']);
   const schoolIndex = [...allSchools.values()].sort((a, b) => {
@@ -460,11 +459,10 @@ ${detail}
     canonical: `${SITE_URL}dept/school/`,
     jsonLd: crumbLd([['祐馨升學網', SITE_URL], ['校系一覽', `${SITE_URL}dept/`], ['找學校', '']]),
     body: `    ${breadcrumb([['祐馨升學網', '../../'], ['校系一覽', '../'], ['找學校', '']])}
-    <header class="dept-head">
+    <header class="dept-head has-search">
       <div class="dept-bar"><h1>找學校</h1><p class="dept-stats"><span><strong>${schoolIndex.length}</strong> 所學校</span><span><strong>${deptTotal}</strong> 個校系</span></p></div>
-      <p class="dept-years" title="還沒公布新年度簡章的管道，先列前一年的資料">各管道最新學年度：${yearsLine}</p>
+      ${filterBox('搜尋學校', '搜尋學校', '找不到符合的學校。')}
     </header>
-    ${filterBox('搜尋學校', '搜尋學校', '找不到符合的學校。')}
     ${[['公立學校', schoolIndex.filter((school) => isPublicSchool(school.name))], ['私立學校', schoolIndex.filter((school) => !isPublicSchool(school.name))]].filter(([, list]) => list.length).map(([label, list]) => `<section class="dept-group" data-dept-group>
       <h2>${label}<small>${list.length} 所</small></h2>
       <ul class="dept-list is-schools">${list.map((school) => `<li data-dept-item="${escapeHtml(searchKey(school.name, shortSchool(school.name), ...Object.values(school.codes)))}"><a href="${escapeHtml(school.slug)}/"><b>${escapeHtml(shortSchool(school.name))}</b><small>${school.depts.size} 個校系</small></a></li>`).join('')}</ul>
