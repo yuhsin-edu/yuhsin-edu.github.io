@@ -1324,6 +1324,10 @@ function bindEvents() {
   document.querySelectorAll("[data-home-entry]").forEach((button) => {
     button.addEventListener("click", () => activateHomeEntry(button.dataset.homeEntry));
   });
+  // 首頁「找學校／找管道」直接連到校系頁；離開前記一次點擊（usage.js 在離開頁面時送出）。
+  document.querySelectorAll("[data-home-link]").forEach((link) => {
+    link.addEventListener("click", () => trackEvent(`home-entry/${link.dataset.homeLink}`, "首頁入口"));
+  });
   document.querySelectorAll("[data-channel-pick]").forEach((button) => {
     button.addEventListener("click", () => {
       setWorkbenchChannel(button.dataset.channelPick);

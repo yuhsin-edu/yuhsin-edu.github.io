@@ -61,7 +61,7 @@
   <link rel="stylesheet" href="./special.css?v=20261211-trend-center">
   <link rel="stylesheet" href="./support.css?v=20261106-buttons">
   <link rel="stylesheet" href="./workbench.css?v=20261211-precision-v2">
-  <link rel="stylesheet" href="./layout.css?v=20261221-menu3">
+  <link rel="stylesheet" href="./layout.css?v=20261222-find">
   <link rel="stylesheet" href="./student-account.css?v=20261221-menu3">
   <link rel="stylesheet" href="./mobile.css?v=20261203-explorer-list">
 </head>
@@ -128,14 +128,16 @@
               </button>
               <div class="home-card is-orange">
                 <span class="home-card-head"><span class="home-label">準備選校系</span><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
-                <strong>找適合的校系</strong>
-                <span class="home-card-text">查校系、算落點</span>
-                <div class="home-channels" role="group" aria-label="入學管道">
-                  <button type="button" data-home-entry="special-entry" aria-label="特殊選才" title="特殊選才">特選</button>
-                  <button type="button" data-home-entry="star-entry" aria-label="繁星推薦" title="繁星推薦">繁星</button>
-                  <button type="button" data-home-entry="personal-apply" aria-label="個人申請" title="個人申請">個申</button>
-                  <button type="button" data-home-entry="tech-entry" aria-label="四技申請" title="四技申請">四技</button>
-                  <button type="button" data-home-entry="distribution-entry" aria-label="分發入學" title="分發入學">分發</button>
+                <strong>找學校或管道</strong>
+                <span class="home-card-text">每個校系的名額、門檻與近年結果</span>
+                <a class="home-school" href="./dept/school/" data-home-link="dept-school">找學校<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <div class="home-channels" role="group" aria-label="找管道">
+                  <span class="home-channels-label">找管道</span>
+                  <a href="./dept/special/" data-home-link="dept-special" aria-label="特殊選才" title="特殊選才">特選</a>
+                  <a href="./dept/star/" data-home-link="dept-star" aria-label="繁星推薦" title="繁星推薦">繁星</a>
+                  <a href="./dept/apply/" data-home-link="dept-apply" aria-label="個人申請" title="個人申請">個申</a>
+                  <a href="./dept/tech/" data-home-link="dept-tech" aria-label="四技申請" title="四技申請">四技</a>
+                  <a href="./dept/dist/" data-home-link="dept-dist" aria-label="分發入學" title="分發入學">分發</a>
                 </div>
               </div>
             </div>
@@ -590,7 +592,6 @@
         <div>
           <strong>YUHSIN 祐馨升學網</strong>
           <span>內容與題庫 © 2026 李祐馨，版權所有</span>
-          <a href="./dept/">校系一覽（依管道、學校）</a>
         </div>
         <div id="footContact" hidden>
           <a id="footEmail" hidden></a>
@@ -679,7 +680,7 @@
   <script src="./admission-catalog.js?v=20261105-school-merge"></script>
   <script src="./explorer-link.js?v=20261023-intros"></script>
   <script src="./group-introductions.js?v=20261023-intros"></script>
-  <script src="./app.js?v=20261211-trend-adjusted"></script>
+  <script src="./app.js?v=20261222-find"></script>
   <script src="./back-to-top.js?v=20261030-2"></script>
 </body>
 </html>

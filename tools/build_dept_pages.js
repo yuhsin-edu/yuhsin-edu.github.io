@@ -127,7 +127,6 @@ function siteFooter(up) {
       <div>
         <strong>YUHSIN 祐馨升學網</strong>
         <span>內容與題庫 © 2026 李祐馨，版權所有</span>
-        <a href="${up}dept/">校系一覽（依管道、學校）</a>
       </div>
       <div>
         <span>資料整理自各招生委員會公告</span>
@@ -156,6 +155,12 @@ function filterBox(placeholder, label, emptyText) {
 // 搜尋用的字串：小寫、「台」統一成「臺」（dept-page.js 也這樣處理輸入）。
 const searchKey = (...parts) => parts.filter(Boolean).join(' ').toLowerCase().replace(/台/g, '臺');
 const isPublicSchool = (name) => /^(國立|國防|中央警察|.{0,3}市立)/.test(String(name));
+// 和 app.js 的 deptPageKey 同一種雜湊：找學校頁的網址用它，同一個名稱每次產生的網址都一樣。
+const hashText = (text) => { let hash = 0; for (const char of String(text)) hash = (hash * 31 + char.codePointAt(0)) >>> 0; return hash.toString(36); };
+// 同一個學系在各管道的名稱可能只差空白或全半形括號。
+const normDept = (name) => String(name || '').replace(/\s+/g, '').replace(/（/g, '(').replace(/）/g, ')');
+const planLabel = (record) => (record.specialSelection?.plan && record.specialSelection.plan !== '特殊選才' ? `（${record.specialSelection.plan}）` : '');
+const ARROW = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function pageHtml({ depth, title, description, canonical, body, jsonLd, bodyClass = '' }) {
   const up = '../'.repeat(depth);
@@ -289,6 +294,48 @@ function build({ updateSitemap = false } = {}) {
     return slug ? `${up}${channel.slug}/school-${slug}/` : null;
   });
 
+  // 找學校：學校 → 校系 → 各管道。每個管道用自己最新公布的學年度（例如分發還是 115、個申已是 116）。
+  // 學校用校名合併（四技的學校代碼和大學不同）；學系用名稱合併。
+  const allSchools = new Map();
+  const deptOfRecord = new Map();
+  for (const { channel, year, current, keys } of prepared) {
+    for (const record of current) {
+      const name = record.schoolFilterName || record.schoolName;
+      const school = allSchools.get(name) || { name, codes: {}, depts: new Map() };
+      if (record.schoolCode && !school.codes[channel.slug]) school.codes[channel.slug] = record.schoolCode;
+      const deptKey = normDept(record.departmentName);
+      const dept = school.depts.get(deptKey) || { name: record.departmentName, slug: hashText(deptKey), entries: [] };
+      dept.entries.push({ channel, year, record, key: keys.get(record) });
+      school.depts.set(deptKey, dept);
+      allSchools.set(name, school);
+      deptOfRecord.set(record, { school, dept });
+    }
+  }
+  const channelOrder = (slug) => CHANNELS.findIndex((channel) => channel.slug === slug);
+  const usedSchoolSlugs = new Set();
+  for (const school of allSchools.values()) {
+    school.slug = school.codes.apply || school.codes.star || school.codes.dist || (school.codes.tech ? `t${school.codes.tech}` : `x${hashText(school.name)}`);
+    if (usedSchoolSlugs.has(school.slug)) throw new Error(`找學校：${school.name} 的網址和別校相同`);
+    usedSchoolSlugs.add(school.slug);
+    const deptSlugs = new Set();
+    for (const dept of school.depts.values()) {
+      if (deptSlugs.has(dept.slug)) throw new Error(`找學校：${school.name} 有兩個學系的網址相同`);
+      deptSlugs.add(dept.slug);
+      dept.entries.sort((a, b) => channelOrder(a.channel.slug) - channelOrder(b.channel.slug) || (a.key || '').localeCompare(b.key || ''));
+      dept.channels = [...new Set(dept.entries.map((entry) => entry.channel.slug))].map((slug) => CHANNELS[channelOrder(slug)]);
+    }
+    // 依最前面管道的校系代碼排（個申 > 繁星 > 分發 > 四技，同學院的系會排在一起）；只有特選、沒有代碼的排最後。
+    const deptOrder = (dept) => {
+      const entry = dept.entries.find((item) => item.record.programCode && item.channel.slug !== 'special');
+      return entry ? [channelOrder(entry.channel.slug), entry.record.programCode] : [CHANNELS.length, ''];
+    };
+    school.deptList = [...school.depts.values()].sort((a, b) => {
+      const [x, y] = [deptOrder(a), deptOrder(b)];
+      return x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0) || a.name.localeCompare(b.name, 'zh-Hant');
+    });
+    school.channels = CHANNELS.filter((channel) => [...school.depts.values()].some((dept) => dept.channels.includes(channel)));
+  }
+
   for (const { channel, year, current, keys, schools, redirectTargets, schoolSlug } of prepared) {
     // 校系頁
     for (const record of current) {
@@ -303,6 +350,9 @@ function build({ updateSitemap = false } = {}) {
       const siblings = school.records.filter((item) => item !== record);
       const description = `${record.schoolName}${record.departmentName}${plan} ${year} 學年度${channel.name}：${channel.about}。`;
       const crumbs = [['祐馨升學網', SITE_URL], ['校系一覽', `${SITE_URL}dept/`], [channel.name, `${SITE_URL}dept/${channel.slug}/`], [shortSchool(school.name), `${SITE_URL}dept/${channel.slug}/school-${school.slug}/`], [`${record.departmentName}${plan}`, '']];
+      const { school: whole, dept: sameDept } = deptOfRecord.get(record);
+      const otherEntries = sameDept.entries.filter((entry) => entry.record !== record);
+      const sameDeptSection = otherEntries.length ? `<section class="dept-siblings"><h2>${escapeHtml(record.departmentName)}的其他入學管道</h2><ul>${otherEntries.map((entry) => `<li><a href="../../${entry.channel.slug}/${escapeHtml(entry.key)}/">${entry.year} ${entry.channel.name}${escapeHtml(planLabel(entry.record))}</a></li>`).join('')}<li><a href="../../school/${escapeHtml(whole.slug)}/${escapeHtml(sameDept.slug)}/">比較全部管道</a></li></ul></section>` : '';
       const otherChannels = CHANNELS.some((item) => item.slug !== channel.slug && schoolSlugByName.get(item.slug)?.has(school.name));
       const body = `    ${breadcrumb([['祐馨升學網', '../../../'], ['校系一覽', '../../'], [channel.name, '../'], [shortSchool(school.name), `../school-${school.slug}/`], [`${record.departmentName}${plan}`, '']])}
     <header class="dept-head">
@@ -319,6 +369,7 @@ function build({ updateSitemap = false } = {}) {
 ${detail}
     </div>
     ${siblings.length ? `<section class="dept-siblings"><h2>${escapeHtml(shortSchool(record.schoolName))}其他${channel.name}校系</h2><ul>${siblings.map((item) => `<li><a href="../${escapeHtml(keys.get(item))}/">${escapeHtml(item.departmentName)}${item.specialSelection?.plan && item.specialSelection.plan !== '特殊選才' ? `（${escapeHtml(item.specialSelection.plan)}）` : ''}</a></li>`).join('')}</ul></section>` : ''}
+    ${sameDeptSection}
     ${otherChannels ? `<section class="dept-siblings"><h2>${escapeHtml(shortSchool(school.name))}的其他入學管道</h2>${schoolTabs(school.name, channel.slug, '../../')}</section>` : ''}
     <p class="dept-updated">資料更新：${today}</p>`;
       write(`${channel.slug}/${key}/index.html`, pageHtml({
@@ -393,6 +444,85 @@ ${detail}
     channelSummaries.push({ channel, year, schools: schoolList.length, count: current.length });
   }
 
+  // ── 找學校 ──
+  let schoolPages = 0;
+  const yearsLine = prepared.map(({ channel, year }) => `${channel.name} ${year}`).join('・');
+  const yearNote = `<p class="dept-note">各管道都用最新公布的學年度：${yearsLine}。還沒公布新年度簡章的管道，先列前一年的資料。</p>`;
+  // 大學依學校代碼排在前，科大（只有四技代碼）在後，最後是只有特選的學校。
+  const schoolOrder = (school) => (school.codes.apply || school.codes.star || school.codes.dist ? [0, school.codes.apply || school.codes.star || school.codes.dist] : school.codes.tech ? [1, school.codes.tech] : [2, '']);
+  const schoolIndex = [...allSchools.values()].sort((a, b) => {
+    const [x, y] = [schoolOrder(a), schoolOrder(b)];
+    return x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0) || a.name.localeCompare(b.name, 'zh-Hant');
+  });
+  const deptTotal = schoolIndex.reduce((sum, school) => sum + school.depts.size, 0);
+  write('school/index.html', pageHtml({
+    depth: 2,
+    title: '找學校：大學、科大全部校系與入學管道｜祐馨升學網',
+    description: `依學校查詢 ${schoolIndex.length} 所大學、科大的 ${deptTotal} 個校系，每個校系整理個人申請、繁星推薦、分發入學、四技申請與特殊選才的名額與標準。`,
+    canonical: `${SITE_URL}dept/school/`,
+    jsonLd: crumbLd([['祐馨升學網', SITE_URL], ['校系一覽', `${SITE_URL}dept/`], ['找學校', '']]),
+    body: `    ${breadcrumb([['祐馨升學網', '../../'], ['校系一覽', '../'], ['找學校', '']])}
+    <header class="dept-head">
+      <p class="dept-meta">學校 → 校系 → 入學管道</p>
+      <h1>找學校</h1>
+      <p class="dept-stats"><span><strong>${schoolIndex.length}</strong> 所學校</span><span><strong>${deptTotal}</strong> 個校系</span></p>
+      ${yearNote}
+    </header>
+    ${filterBox('搜尋學校，例如：成功、清華、科技', '搜尋學校', '找不到符合的學校。')}
+    ${[['公立學校', schoolIndex.filter((school) => isPublicSchool(school.name))], ['私立學校', schoolIndex.filter((school) => !isPublicSchool(school.name))]].filter(([, list]) => list.length).map(([label, list]) => `<section class="dept-group" data-dept-group>
+      <h2>${label}<small>${list.length} 所</small></h2>
+      <ul class="dept-list is-schools">${list.map((school) => `<li data-dept-item="${escapeHtml(searchKey(school.name, shortSchool(school.name), ...Object.values(school.codes)))}"><a href="${escapeHtml(school.slug)}/"><b>${escapeHtml(shortSchool(school.name))}</b><small>${school.depts.size} 個校系</small></a></li>`).join('')}</ul>
+    </section>`).join('\n    ')}`,
+  }));
+  urls.push(`${SITE_URL}dept/school/`);
+
+  for (const school of schoolIndex) {
+    const schoolUrl = `${SITE_URL}dept/school/${school.slug}/`;
+    const short = shortSchool(school.name);
+    write(`school/${school.slug}/index.html`, pageHtml({
+      depth: 3,
+      title: `${school.name}全部校系與入學管道｜祐馨升學網`,
+      description: `${school.name}共 ${school.depts.size} 個校系，可看${school.channels.map((channel) => channel.name).join('、')}的名額、檢定與近年結果。`,
+      canonical: schoolUrl,
+      jsonLd: crumbLd([['祐馨升學網', SITE_URL], ['校系一覽', `${SITE_URL}dept/`], ['找學校', `${SITE_URL}dept/school/`], [short, '']]),
+      body: `    ${breadcrumb([['祐馨升學網', '../../../'], ['校系一覽', '../../'], ['找學校', '../'], [short, '']])}
+    <header class="dept-head">
+      <p class="dept-meta">${school.channels.map((channel) => channel.name).join('・')}</p>
+      <h1>${escapeHtml(school.name)}</h1>
+      <p class="dept-stats"><span><strong>${school.depts.size}</strong> 個校系</span><span><strong>${school.channels.length}</strong> 個入學管道</span></p>
+    </header>
+    ${school.depts.size > 8 ? filterBox('搜尋科系，例如：資工、護理', '搜尋這所學校的科系', '這所學校沒有符合的科系。') : ''}
+    <ul class="dept-list">${school.deptList.map((dept) => `<li data-dept-item="${escapeHtml(searchKey(dept.name, ...dept.entries.map((entry) => entry.record.programCode)))}"><a href="${escapeHtml(dept.slug)}/"><b>${escapeHtml(dept.name)}</b><small>${dept.channels.map((channel) => channel.short).join('・')}</small></a></li>`).join('')}</ul>`,
+    }));
+    urls.push(schoolUrl);
+    schoolPages += 1;
+
+    for (const dept of school.deptList) {
+      const deptUrl = `${schoolUrl}${dept.slug}/`;
+      const card = ({ channel, year, record, key }) => {
+        const quota = Number(record.quota) || 0;
+        return `<li><a class="dept-channel" href="../../../${channel.slug}/${escapeHtml(key)}/"><span class="dept-channel-year">${year} 學年度</span><b>${channel.name}${escapeHtml(planLabel(record))}</b><span class="dept-channel-about">${escapeHtml(channel.blurb)}</span><span class="dept-channel-stats"><span><strong>${quota || '—'}</strong> 個名額</span>${record.programCode ? `<span>代碼 ${escapeHtml(record.programCode)}</span>` : ''}</span><span class="dept-channel-go">看${channel.short}詳細資料${ARROW}</span></a></li>`;
+      };
+      write(`school/${school.slug}/${dept.slug}/index.html`, pageHtml({
+        depth: 4,
+        title: `${short} ${dept.name}｜各入學管道名額與標準｜祐馨升學網`,
+        description: `${school.name}${dept.name}：${dept.entries.map(({ channel, year }) => `${year} ${channel.name}`).join('、')}的名額、檢定與近年結果。`,
+        canonical: deptUrl,
+        jsonLd: crumbLd([['祐馨升學網', SITE_URL], ['校系一覽', `${SITE_URL}dept/`], ['找學校', `${SITE_URL}dept/school/`], [short, schoolUrl], [dept.name, '']]),
+        body: `    ${breadcrumb([['祐馨升學網', '../../../../'], ['校系一覽', '../../../'], ['找學校', '../../'], [short, '../'], [dept.name, '']])}
+    <header class="dept-head">
+      <p class="dept-meta">${dept.entries.length} 個入學管道</p>
+      <h1>${escapeHtml(school.name)} <span>${escapeHtml(dept.name)}</span></h1>
+    </header>
+    <h2 class="dept-section-title">選一個入學管道</h2>
+    <ul class="dept-channels">${dept.entries.map(card).join('')}</ul>
+    <p class="dept-updated">各管道都用最新公布的學年度。資料更新：${today}</p>`,
+      }));
+      urls.push(deptUrl);
+      schoolPages += 1;
+    }
+  }
+
   // 入口頁
   write('index.html', pageHtml({
     depth: 1,
@@ -406,11 +536,11 @@ ${detail}
       <h1>依入學管道、學校<br>瀏覽每一個校系</h1>
       <p class="dept-lead">每個校系都有自己的網頁，整理名額、檢定、篩選倍率、比序項目與近三年結果，也可以直接分享給同學。</p>
       <div class="dept-hero-actions">
-        <a class="dept-cta is-primary" href="../#workbench">篩選校系</a>
+        <a class="dept-cta is-primary" href="school/">找學校</a>
         <a class="dept-cta" href="../#placement">算落點</a>
       </div>
     </section>
-    <h2 class="dept-section-title">選一個入學管道</h2>
+    <h2 class="dept-section-title">或選一個入學管道</h2>
     <ul class="dept-channels">${channelSummaries.map(({ channel, year, schools, count }) => `<li><a class="dept-channel" href="${channel.slug}/"><span class="dept-channel-year">${year} 學年度</span><b>${channel.name}</b><span class="dept-channel-about">${escapeHtml(channel.blurb)}</span><span class="dept-channel-stats"><span><strong>${schools}</strong> 所學校</span><span><strong>${count}</strong> 個校系</span></span><span class="dept-channel-go">看學校清單<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li>`).join('')}</ul>`,
   }));
   urls.push(`${SITE_URL}dept/`);
@@ -421,12 +551,12 @@ ${detail}
     const entries = urls.map((url) => `  <url>\n    <loc>${url}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${/\/\d+\/$/.test(url) ? '0.6' : '0.7'}</priority>\n  </url>\n`).join('');
     fs.writeFileSync(sitemapPath, sitemap.replace('</urlset>', `${entries}</urlset>`));
   }
-  return { pages, redirects, urls: urls.length };
+  return { pages, redirects, schoolPages, urls: urls.length };
 }
 
 if (require.main === module) {
   const result = build({ updateSitemap: process.argv.includes('--update-sitemap') });
-  console.log(`Department pages: ${result.pages} pages, ${result.redirects} redirects, ${result.urls} URLs.`);
+  console.log(`Department pages: ${result.pages} pages, ${result.schoolPages} 找學校 pages, ${result.redirects} redirects, ${result.urls} URLs.`);
 }
 
 module.exports = { build, loadDetailRenderer, topLevelBlock };

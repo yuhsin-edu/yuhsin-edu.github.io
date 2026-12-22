@@ -69,4 +69,24 @@ for (const record of records) {
 }
 assert.equal(result.pages, total);
 assert.equal(linked, result.pages);
+
+// 找學校（學校 → 學系 → 各管道）：連結都存在，而且每個管道的每個校系都收進某所學校的某個學系。
+const schoolLinks = [...read('school/index.html').matchAll(/<li[^>]*><a href="([^"/.]+)\//g)].map((m) => m[1]);
+assert(schoolLinks.length > 100, '找學校的學校太少');
+let covered = 0;
+let deptPages = 0;
+for (const slug of schoolLinks) {
+  const depts = [...read(`school/${slug}/index.html`).matchAll(/<li[^>]*><a href="([^"/.]+)\//g)].map((m) => m[1]);
+  assert(depts.length > 0, `school/${slug} 沒有校系`);
+  for (const deptSlug of depts) {
+    const page = read(`school/${slug}/${deptSlug}/index.html`);
+    const targets = [...page.matchAll(/class="dept-channel" href="\.\.\/\.\.\/\.\.\/([^/]+)\/([^/]+)\//g)];
+    assert(targets.length > 0, `school/${slug}/${deptSlug} 沒有管道`);
+    targets.forEach(([, channel, key]) => assert(fs.existsSync(path.join(dept, channel, key, 'index.html')), `school/${slug}/${deptSlug} → ${channel}/${key}`));
+    covered += targets.length;
+    deptPages += 1;
+  }
+}
+assert.equal(covered, total, '找學校沒有收進全部校系');
+assert.equal(schoolLinks.length + deptPages, result.schoolPages);
 console.log(`Department pages: ${result.pages} pages, ${result.redirects} redirects, canonical/breadcrumb/school lists/redirects and drawer links passed.`);
