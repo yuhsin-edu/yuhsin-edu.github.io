@@ -114,7 +114,7 @@ function siteHeader(up) {
   const account = `<a class="student-account-entry" href="${up}login/"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="6" r="3"/><path d="M4 17v-2a6 6 0 0 1 12 0v2"/></svg><span>登入</span></a>`;
   return `<header class="site-header">
    <div class="site-header-inner">
-    <a class="brand" href="${up}"><span class="brand-mark">Y</span><span class="brand-text"><strong>YUHSIN</strong><small>祐馨升學網</small></span></a>
+    <a class="brand" href="${up}"><span class="brand-mark"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><path d="M18 34v10c0 7 28 7 28 0V34l-14 7z" fill="#fff"/><path d="M32 12l25 12.500L32 37 7 24.500z" fill="#fff"/><path d="M52 28v11M52 40.500c-.3 3-1.200 5-3 7.500M52 40.500c.3 3 1.200 5 3 7.500" fill="none" stroke="#FAC775" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="40" r="2.700" fill="#FAC775"/></svg></span><span class="brand-text"><strong>YUHSIN</strong><small>祐馨升學網</small></span></a>
     <button class="site-menu" id="siteMenu" type="button" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>選單</span></button>
     <nav class="site-nav" id="siteNav" aria-label="主選單"><div class="nav-group"><a class="is-current" href="${up}#workbench">校系查詢</a><a href="${up}#placement">落點分析</a><a href="${up}#explorer">十八學群</a><a class="nav-primary" href="${up}explore/curiosity/">學群探索</a><a href="${up}#compare">追蹤清單</a></div>${account}</nav>
    </div>
