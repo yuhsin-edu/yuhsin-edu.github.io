@@ -187,7 +187,7 @@ function pageHtml({ depth, title, description, canonical, body, jsonLd, bodyClas
   <link rel="canonical" href="${escapeHtml(canonical)}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:site_name" content="YUHSIN 祐馨升學網">
+  <meta property="og:site_name" content="祐馨升學網">
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(canonical)}">

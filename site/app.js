@@ -3387,8 +3387,9 @@ function passLoginGate(onPass) {
 
 // 分頁標題跟著目前頁面與打開的校系，書籤、分享與搜尋結果比較好認。
 const SITE_TITLE = "祐馨升學網";
+// 首頁把網站名稱放最前面，要和 index.html 的 <title> 一致。
+const HOME_TITLE = `${SITE_TITLE}｜學測落點分析・大學校系查詢`;
 const DOCUMENT_TITLES = {
-  overview: "學測落點分析・大學校系查詢（個人申請、繁星、分科、四技）",
   workbench: "大學校系查詢（個人申請、繁星、分科、四技、特殊選才）",
   placement: "學測落點分析",
   compare: "我的追蹤清單",
@@ -3396,7 +3397,7 @@ const DOCUMENT_TITLES = {
 };
 function updateDocumentTitle(record = null) {
   const page = record ? `${record.year} ${record.schoolName}${record.departmentName}｜${record.channel}` : DOCUMENT_TITLES[state.view];
-  document.title = page ? `${page}｜${SITE_TITLE}` : SITE_TITLE;
+  document.title = page ? `${page}｜${SITE_TITLE}` : HOME_TITLE;
 }
 
 function setView(view) {
