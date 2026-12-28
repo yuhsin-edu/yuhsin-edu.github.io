@@ -10,6 +10,7 @@ REVIEW_PATH = Path(__file__).with_name('official_sieve_reviews_20260930.json')
 def load_reviews():
     reviews = json.loads(REVIEW_PATH.read_text(encoding='utf-8'))
     reviews.update(json.loads(REVIEW_PATH.with_name('official_sieve_reviews_20261008.json').read_text(encoding='utf-8')))
+    reviews.update(json.loads(REVIEW_PATH.with_name('official_sieve_reviews_20261228.json').read_text(encoding='utf-8')))
     return reviews
 
 

@@ -49,7 +49,7 @@ let advancedFilterDraft = null;
 
 const fmt = new Intl.NumberFormat("zh-Hant-TW");
 // 資料檔沒有在 data/data_years.json 列出版本號時才用這個（見 fetchJson）。
-const DATA_VERSION = "20261211-116-rules";
+const DATA_VERSION = "20261228-official-check";
 let DATA_FILE_VERSIONS = {};
 // 十八學群對應（group_departments.json）另有版本號：只改學群資料時更新這裡，不必讓整份校系資料重新下載。
 const GROUP_VERSION = "20261203-strict-match";
@@ -79,13 +79,6 @@ const APPLY_SIEVE_SCORE_OVERRIDES = {
   "114-personal_application-001022-114_apply": {
     additions: [
       { rank: 1, multiplier: "2.5", subjects: ["英文"], score: "15", label: "英文15" },
-    ],
-  },
-  "114-personal_application-001112-114_apply": {
-    additions: [
-      { rank: 1, multiplier: "5.5", subjects: ["英文", "數A"], score: "11", label: "英文+數A11" },
-      { rank: 2, multiplier: "4", subjects: ["自然"], score: "14", label: "自然14" },
-      { rank: 3, multiplier: "3", subjects: ["英文"], score: "14", label: "英文14" },
     ],
   },
   "114-personal_application-001132-114_apply": {
@@ -778,11 +771,6 @@ const APPLY_SIEVE_SCORE_OVERRIDES = {
   "114-personal_application-099292-114_apply": {
     additions: [
       { rank: 1, multiplier: "6", subjects: ["國文", "英文", "數B"], score: "27", label: "國文+英文+數B27" },
-    ],
-  },
-  "114-personal_application-099302-114_apply": {
-    additions: [
-      { rank: 1, multiplier: "3", subjects: ["國文", "社會"], score: "37", label: "國文+社會37" },
     ],
   },
   "114-personal_application-099342-114_apply": {

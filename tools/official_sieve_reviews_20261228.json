@@ -1,0 +1,397 @@
+{
+ "115-personal_application-027432-115_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply115/115Apply_sievE_Result_querY_615JG8Wgh9d/html_sieve_result_115_Zx57f1dW/Standard/report/pict/027.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [],
+  "publishedStatus": "not-published"
+ },
+ "115-personal_application-059432-115_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply115/115Apply_sievE_Result_querY_615JG8Wgh9d/html_sieve_result_115_Zx57f1dW/Standard/report/pict/059.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [],
+  "publishedStatus": "not-published"
+ },
+ "115-personal_application-060022-115_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply115/115Apply_sievE_Result_querY_615JG8Wgh9d/html_sieve_result_115_Zx57f1dW/Standard/report/pict/060.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [],
+  "publishedStatus": "not-published"
+ },
+ "114-personal_application-001112-114_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/001.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "5.5",
+    "subjects": [
+     "數A"
+    ],
+    "score": "11",
+    "label": "數A11"
+   },
+   {
+    "rank": 2,
+    "multiplier": "4",
+    "subjects": [
+     "自然"
+    ],
+    "score": "14",
+    "label": "自然14"
+   },
+   {
+    "rank": 3,
+    "multiplier": "3",
+    "subjects": [
+     "英文"
+    ],
+    "score": "14",
+    "label": "英文14"
+   }
+  ],
+  "publishedStatus": "published",
+  "excessScreening": true
+ },
+ "114-personal_application-001082-114_apply-男": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/001.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "15",
+    "subjects": [
+     "社會"
+    ],
+    "score": "10",
+    "label": "社會10"
+   },
+   {
+    "rank": 2,
+    "multiplier": "10",
+    "subjects": [
+     "數B"
+    ],
+    "score": "6",
+    "label": "數B6"
+   },
+   {
+    "rank": 3,
+    "multiplier": "8",
+    "subjects": [
+     "國文",
+     "英文",
+     "數B",
+     "社會"
+    ],
+    "score": "41",
+    "label": "國文+英文+數B+社會41"
+   },
+   {
+    "rank": 4,
+    "multiplier": "5",
+    "subjects": [
+     "國文"
+    ],
+    "score": "12",
+    "label": "國文12"
+   },
+   {
+    "rank": 5,
+    "multiplier": "3",
+    "subjects": [
+     "英文"
+    ],
+    "score": "13",
+    "label": "英文13"
+   }
+  ],
+  "publishedStatus": "published"
+ },
+ "114-personal_application-001082-114_apply-女": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/001.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "15",
+    "subjects": [
+     "社會"
+    ],
+    "score": "10",
+    "label": "社會10"
+   },
+   {
+    "rank": 2,
+    "multiplier": "10",
+    "subjects": [
+     "數B"
+    ],
+    "score": "6",
+    "label": "數B6"
+   },
+   {
+    "rank": 3,
+    "multiplier": "8",
+    "subjects": [
+     "國文",
+     "英文",
+     "數B",
+     "社會"
+    ],
+    "score": "45",
+    "label": "國文+英文+數B+社會45"
+   },
+   {
+    "rank": 4,
+    "multiplier": "5",
+    "subjects": [
+     "國文"
+    ],
+    "score": "13",
+    "label": "國文13"
+   },
+   {
+    "rank": 5,
+    "multiplier": "3",
+    "subjects": [
+     "英文"
+    ],
+    "score": "14",
+    "label": "英文14"
+   }
+  ],
+  "publishedStatus": "published",
+  "excessScreening": true
+ },
+ "114-personal_application-099302-114_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/099.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "3",
+    "subjects": [
+     "國文",
+     "英文",
+     "社會"
+    ],
+    "score": "37",
+    "label": "國文+英文+社會37"
+   }
+  ],
+  "publishedStatus": "published"
+ },
+ "114-personal_application-027032-114_apply-男": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/027.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "8",
+    "subjects": [
+     "國文"
+    ],
+    "score": "10",
+    "label": "國文10"
+   },
+   {
+    "rank": 2,
+    "multiplier": "6",
+    "subjects": [
+     "英文"
+    ],
+    "score": "4",
+    "label": "英文4"
+   }
+  ],
+  "publishedStatus": "published"
+ },
+ "114-personal_application-027032-114_apply-女": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/027.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "8",
+    "subjects": [
+     "國文"
+    ],
+    "score": "10",
+    "label": "國文10"
+   },
+   {
+    "rank": 2,
+    "multiplier": "6",
+    "subjects": [
+     "英文"
+    ],
+    "score": "4",
+    "label": "英文4"
+   }
+  ],
+  "publishedStatus": "published"
+ },
+ "114-personal_application-033202-114_apply-男": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/033.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "5",
+    "subjects": [
+     "國文",
+     "英文"
+    ],
+    "score": "13",
+    "label": "國文+英文13"
+   }
+  ],
+  "publishedStatus": "published",
+  "excessScreening": true
+ },
+ "114-personal_application-033202-114_apply-女": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/033.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "5",
+    "subjects": [
+     "國文",
+     "英文"
+    ],
+    "score": "16",
+    "label": "國文+英文16"
+   }
+  ],
+  "publishedStatus": "published",
+  "excessScreening": true
+ },
+ "114-personal_application-033232-114_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/033.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "16",
+    "subjects": [
+     "國文",
+     "英文"
+    ],
+    "score": "7",
+    "label": "國文+英文7"
+   }
+  ],
+  "publishedStatus": "published"
+ },
+ "114-personal_application-036242-114_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/036.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "3",
+    "subjects": [
+     "英文",
+     "自然"
+    ],
+    "score": "8",
+    "label": "英文+自然8"
+   }
+  ],
+  "publishedStatus": "published"
+ },
+ "114-personal_application-056042-114_apply-男": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/056.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "9",
+    "subjects": [
+     "國文",
+     "英文",
+     "社會"
+    ],
+    "score": "21",
+    "label": "國文+英文+社會21"
+   }
+  ],
+  "publishedStatus": "published"
+ },
+ "114-personal_application-056042-114_apply-女": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/056.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "9",
+    "subjects": [
+     "國文",
+     "英文",
+     "社會"
+    ],
+    "score": "28",
+    "label": "國文+英文+社會28"
+   }
+  ],
+  "publishedStatus": "published",
+  "excessScreening": true
+ },
+ "114-personal_application-056182-114_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/056.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "5",
+    "subjects": [
+     "素描",
+     "彩繪技法",
+     "創意表現",
+     "美術鑑賞"
+    ],
+    "score": "301",
+    "label": "素描+彩繪技法+創意表現+美術鑑賞301"
+   },
+   {
+    "rank": 2,
+    "multiplier": "4",
+    "subjects": [
+     "國文",
+     "英文"
+    ],
+    "score": "20",
+    "label": "國文+英文20"
+   }
+  ],
+  "publishedStatus": "published"
+ },
+ "114-personal_application-046332-114_apply": {
+  "sourceUrl": "https://www.cac.edu.tw/CacLink/apply114/114appLy_3Hd_SieVe_QueRy_9dS4cqa1g_Kp3z/html_sieve_114_Ja9z51F/Standard/report/pict/046.png",
+  "reviewedAt": "2026-12-28",
+  "rankedItems": [
+   {
+    "rank": 1,
+    "multiplier": "10",
+    "subjects": [
+     "國文",
+     "英文"
+    ],
+    "score": "7",
+    "label": "國文+英文7"
+   },
+   {
+    "rank": 2,
+    "multiplier": "3",
+    "subjects": [
+     "國文"
+    ],
+    "score": "9",
+    "label": "國文9"
+   }
+  ],
+  "publishedStatus": "published",
+  "excessScreening": true
+ }
+}
