@@ -43,7 +43,8 @@
   .teach-hero h1 { font-size: 30px; }
   .teach-hero p { line-height: 1.7; }
   .teach-main h2 { font-size: 20px; }
-  .teach-hero .teach-actions { flex-direction: column; gap: 10px; margin-top: 4px; }
+  .teach-hero .teach-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+  .teach-hero .teach-button { padding: 0 8px; white-space: nowrap; }
   .teach-steps { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 6px; }
   .teach-steps li { gap: 16px; padding: 11px 0; border-top: 0; border-bottom: 1px solid #dcd9cf; }
   .teach-steps li:last-child { border-bottom: 0; }
