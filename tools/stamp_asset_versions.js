@@ -35,6 +35,7 @@ if (require.main === module) {
     else if (entry.name.endsWith('.html')) files.push(full);
   });
   walk(path.join(siteDir, 'dept'));
+  walk(path.join(siteDir, 'for-teachers'));
   let total = 0;
   const hashes = new Map();
   for (const file of files) {

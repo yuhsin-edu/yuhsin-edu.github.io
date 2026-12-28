@@ -60,7 +60,9 @@
   // 先排隊，4 秒送一批；關閉分頁時用 keepalive 把剩下的送出。本機預覽不送。
   const auth = root.YUHSIN_STUDENT_AUTH_CONFIG || {};
   const rpcBase = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(auth.supabaseUrl || "") && auth.publishableKey ? `${auth.supabaseUrl}/rest/v1/rpc/` : "";
-  const countsEnabled = Boolean(rpcBase) && !local;
+  // 搜尋引擎等自動程式會執行網頁，不計入。
+  const robot = /bot|crawl|spider|slurp|preview|lighthouse/i.test(root.navigator?.userAgent || "") || Boolean(root.navigator?.webdriver);
+  const countsEnabled = Boolean(rpcBase) && !local && !robot;
   const KINDS = new Set(["view", "detail-open", "track-add", "track-remove", "filter", "placement-filter", "feature"]);
   const pending = [];
   let flushTimer = null;
@@ -130,7 +132,13 @@
     sent.add("page:site-visit");
     record({ path: VISITOR_PATH, title: "網站造訪" });
   }
-  count("view", "site-visit");
+  // 從本站其他頁面（校系頁、學群探索）點過來的不算新的造訪。
+  let internal = false;
+  try { internal = Boolean(root.document?.referrer) && new URL(root.document.referrer).origin === root.location.origin; } catch {}
+  if (!internal) count("view", "site-visit");
+  // 宣傳來源：連結帶 ?from=qr、share、teacher、parent、student 時記一次，只收這幾種。
+  const source = /[?&]from=(qr|share|teacher|parent|student)(?:&|$)/.exec((root.location && root.location.search) || "");
+  if (source) count("feature", "source/" + source[1]);
   load();
   refreshVisitorCount();
   root.YuhsinUsage = api;

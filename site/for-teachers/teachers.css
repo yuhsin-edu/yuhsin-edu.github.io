@@ -1,0 +1,59 @@
+/* 給老師的頁面（site/for-teachers/）。頁首頁尾沿用 site-header.css 與 dept-page.css。 */
+.teach-main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 52px 40px 64px; flex: 1 0 auto; display: flex; flex-direction: column; gap: 56px; }
+.teach-main h1, .teach-main h2, .teach-main p, .teach-main figure { margin: 0; }
+.teach-main h2 { font-size: 24px; line-height: 1.4; font-weight: 900; }
+.teach-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 32px 56px; }
+.teach-hero-copy { display: flex; flex-direction: column; gap: 16px; }
+.teach-hero h1 { font-size: 40px; line-height: 1.35; font-weight: 900; }
+.teach-hero p { color: #4d5856; font-size: 16px; line-height: 1.8; }
+.teach-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.teach-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 1px solid #b9c7d8; border-radius: 8px; background: #fff; color: #1d4f86; font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.teach-button:hover { background: #f3f7fc; color: #1d4f86; }
+.teach-button.is-primary { border-color: #1d4f86; background: #1d4f86; color: #fff; }
+.teach-button.is-primary:hover { background: #163f6c; }
+.teach-button.is-mint { border-color: #3fb6a6; background: #3fb6a6; color: #0d2a2a; }
+.teach-button.is-mint:hover { background: #4fc2b3; }
+.teach-button:focus-visible, .teach-close:focus-visible { outline: 3px solid #c28a28; outline-offset: 2px; }
+.teach-shot img { display: block; width: 100%; height: auto; border: 1px solid #dcd9cf; border-radius: 16px; background: #fff; }
+.teach-shot figcaption { margin-top: 8px; color: #5d6966; font-size: 13px; text-align: right; }
+.teach-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin: 18px 0 0; padding: 0; list-style: none; }
+.teach-steps li { display: flex; gap: 14px; padding-top: 16px; border-top: 2px solid #1d4f86; }
+.teach-steps b { color: #1d4f86; font-size: 18px; line-height: 1.5; }
+.teach-steps div { display: flex; flex-direction: column; gap: 4px; }
+.teach-steps strong { font-size: 18px; line-height: 1.5; }
+.teach-steps span { color: #4d5856; font-size: 15px; line-height: 1.6; }
+.teach-end { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.teach-end h2 { font-size: 20px; line-height: 1.5; }
+.teach-qr, .teach-apply { padding: 28px; border-radius: 20px; }
+.teach-qr { display: flex; align-items: center; gap: 24px; border: 1px solid #c8d9ee; background: #ecf2fa; }
+.teach-qr img { flex: none; width: 140px; height: 140px; border-radius: 10px; }
+.teach-apply { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; background: #13202d; color: #fff; scroll-margin-top: 96px; }
+.teach-apply p { color: #d3dedb; font-size: 15px; line-height: 1.7; }
+.teach-apply .teach-button { margin-top: 8px; }
+.teach-dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 24px; border: 0; background: #fff; color: #17202d; }
+.teach-dialog[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; }
+.teach-dialog h2 { margin: 0; font-size: clamp(24px, 4vw, 52px); line-height: 1.35; font-weight: 900; text-align: center; }
+.teach-dialog img { width: min(86vw, 68vh); height: auto; }
+.teach-dialog p { margin: 0; font-size: clamp(18px, 2.4vw, 32px); }
+.teach-close { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; border: 1px solid #cfccc2; border-radius: 50%; background: #fff; color: #17202d; font-size: 26px; line-height: 1; cursor: pointer; }
+@media (max-width: 860px) {
+  .teach-main { padding: 24px 16px 32px; gap: 28px; }
+  .teach-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .teach-hero-copy { gap: 12px; }
+  .teach-hero h1 { font-size: 30px; }
+  .teach-hero p { line-height: 1.7; }
+  .teach-main h2 { font-size: 20px; }
+  .teach-hero .teach-actions { flex-direction: column; gap: 10px; margin-top: 4px; }
+  .teach-steps { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 6px; }
+  .teach-steps li { gap: 16px; padding: 11px 0; border-top: 0; border-bottom: 1px solid #dcd9cf; }
+  .teach-steps li:last-child { border-bottom: 0; }
+  .teach-steps b { width: 20px; font-size: 20px; line-height: 1.4; }
+  .teach-steps div { gap: 2px; }
+  .teach-steps strong { font-size: 16px; }
+  .teach-end { grid-template-columns: minmax(0, 1fr); }
+  .teach-qr, .teach-apply { padding: 20px; }
+  .teach-qr { gap: 18px; }
+  .teach-qr img { width: 116px; height: 116px; }
+  .teach-qr .teach-button { padding: 0 16px; }
+  .teach-apply { align-items: stretch; }
+}

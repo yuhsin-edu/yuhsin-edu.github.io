@@ -24,6 +24,12 @@ GoatCounter 只適合看總數；逐校系、逐按鈕的次數改存在自家 S
 | `placement-filter` | 同上，另有 `subject=數A`（只記有輸入哪科，不記分數） | 每次按「查看落點分析結果」 |
 | `feature` | `placement-run`、`official-link`、`home-entry/…` 等 | 功能按鈕點擊 |
 
+- 2026-12-28 起：
+  - 校系頁（`dept/`）與學群探索、老師頁也記 `view`，只分頁面種類（`dept/index`、`dept/schools`、`dept/school`、`dept/channel`、`dept/program`、`curiosity`、`for-teachers`），不逐校記錄。
+  - 從本站其他頁點過來的不再重複算 `site-visit`；搜尋引擎等自動程式不計。
+  - 首頁新入口記在 `home-entry/`：`role-student`、`role-parent`、`role-teacher`、`score`（直接算落點，不記分數）、`share`、`dept`。
+  - 宣傳連結加上 `?from=qr`、`share`、`teacher`、`parent`、`student`，會記成 `source/…`，例如給老師的貼文用 `https://yuhsin-edu.github.io/for-teachers/?from=teacher`。
+  - 老師頁按鈕記在 `teacher-page/`：`qr-show`、`qr-download`、`apply`。
 - 網站用 `record_usage()` 每 4 秒送一批；同一網路每天最多 800 筆、追蹤加減最多 60 筆，防止灌票。限流用「IP＋日期＋私密鹽」的雜湊，只保留兩天。本機預覽不送。
 - 校系查詢沒有任何篩選時，`top_tracked()`（加入減移除）前 10 名校系，各取最新一筆個人申請簡章排在最前面，卡片標「熱門追蹤 #n」。
 - 教師後台「網站數據」→「使用概況」可選今天／7 天／30 天／全部，並下載 CSV。資料來自 `owner_usage_report()`，只有網站管理者能讀。

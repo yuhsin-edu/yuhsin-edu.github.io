@@ -1,5 +1,6 @@
 // 校系靜態頁（site/dept/）：手機選單、學校／科系搜尋。改了要換 build_dept_pages.js 的 ASSET_VERSION。
 (function () {
+  try { window.YuhsinUsage.page(document.body.dataset.usagePage); } catch (error) { /* 統計失敗不影響使用 */ }
   var menu = document.getElementById('siteMenu');
   if (menu) menu.addEventListener('click', function () {
     var open = !document.body.classList.contains('menu-open');

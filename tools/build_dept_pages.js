@@ -37,7 +37,7 @@ const CHANNELS = [
     blurb: '招生對象、甄選方式與重要日期' },
 ];
 // 改了 dept-page.css / dept-page.js 或頁首頁尾，要換這個版本號，訪客才不會拿到舊檔。
-const ASSET_VERSION = '20261222-dept8';
+const ASSET_VERSION = '20261228-dept9';
 
 // ── 載入網站詳情頁的函式 ──
 // 取出 app.js 所有最上層的 function，在獨立環境執行；用到的最上層常數在第一次被用到時才取出來。
@@ -175,6 +175,15 @@ const splitDept = (name) => {
 const planLabel = (record) => (record.specialSelection?.plan && record.specialSelection.plan !== '特殊選才' ? `（${record.specialSelection.plan}）` : '');
 const ARROW = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+// 統計只記「看了哪一種頁面」，不逐校記錄。
+function usagePage(canonical) {
+  const parts = canonical.replace(`${SITE_URL}dept/`, '').split('/').filter(Boolean);
+  if (!parts.length) return 'dept/index';
+  if (parts[0] === 'school') return ['', 'dept/schools', 'dept/school', 'dept/program'][parts.length];
+  if (parts.length === 1) return 'dept/channel';
+  return parts[1].startsWith('school-') ? 'dept/school' : 'dept/program';
+}
+
 function pageHtml({ depth, title, description, canonical, body, jsonLd, bodyClass = '' }) {
   const up = '../'.repeat(depth);
   return `<!doctype html>
@@ -199,10 +208,13 @@ function pageHtml({ depth, title, description, canonical, body, jsonLd, bodyClas
   <link rel="stylesheet" href="${up}site-header.css?v=${ASSET_VERSION}">
   <link rel="stylesheet" href="${up}student-account.css?v=${ASSET_VERSION}">
   <link rel="stylesheet" href="${up}dept-page.css?v=${ASSET_VERSION}">
+  <script defer src="${up}usage-config.js?v=${ASSET_VERSION}"></script>
+  <script defer src="${up}student-auth-config.js?v=${ASSET_VERSION}"></script>
+  <script defer src="${up}usage.js?v=${ASSET_VERSION}"></script>
   <script defer src="${up}dept-page.js?v=${ASSET_VERSION}"></script>
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body class="dept-page${bodyClass ? ` ${bodyClass}` : ''}">
+<body class="dept-page${bodyClass ? ` ${bodyClass}` : ''}" data-usage-page="${usagePage(canonical)}">
   ${siteHeader(up)}
   <main class="dept-main">
 ${body}

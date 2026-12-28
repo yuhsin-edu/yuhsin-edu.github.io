@@ -1328,6 +1328,8 @@ function bindEvents() {
   document.querySelectorAll("[data-home-link]").forEach((link) => {
     link.addEventListener("click", () => trackEvent(`home-entry/${link.dataset.homeLink}`, "首頁入口"));
   });
+  document.getElementById("homeScoreForm")?.addEventListener("submit", runHomePlacement);
+  document.getElementById("homeShare")?.addEventListener("click", shareCuriosity);
   document.querySelectorAll("[data-channel-pick]").forEach((button) => {
     button.addEventListener("click", () => {
       setWorkbenchChannel(button.dataset.channelPick);
@@ -1434,6 +1436,40 @@ function bindEvents() {
     }
     applyRoute(parseRoute(window.location?.hash));
   });
+}
+
+// 首頁直接填級分：帶進落點分析的「申請」並顯示結果。分數只留在這個頁面，不送出、不統計。
+function runHomePlacement(event) {
+  event.preventDefault();
+  const inputs = [...document.querySelectorAll("[data-home-score]")];
+  const invalid = inputs.find((input) => !input.checkValidity());
+  if (invalid) { invalid.reportValidity(); return; }
+  const scores = Object.fromEntries(inputs.map((input) => [input.dataset.homeScore, input.value.trim()]).filter(([, value]) => value));
+  const note = document.getElementById("homeScoreNote");
+  const empty = !Object.keys(scores).some((subject) => subject !== "英聽");
+  if (note) { note.hidden = !empty; note.textContent = empty ? "請先填至少一科級分" : ""; }
+  if (empty) { inputs[0]?.focus(); return; }
+  trackEvent("home-entry/score", "首頁直接算落點");
+  selectPlacementChannel("personal_application");
+  state.placement.scores = scores;
+  renderPlacementControls();
+  setView("placement");
+  showPlacementResults();
+}
+
+// 分享 18 題測驗：手機叫出系統分享選單（可選 LINE），電腦複製連結。
+async function shareCuriosity(event) {
+  const button = event.currentTarget;
+  const url = "https://yuhsin-edu.github.io/explore/curiosity/?from=share";
+  trackEvent("home-entry/share", "分享測驗");
+  if (navigator.share && window.matchMedia?.("(pointer: coarse)").matches) {
+    try { await navigator.share({ title: "從 18 個問題開始探索｜祐馨升學網", url }); return; }
+    catch (error) { if (error?.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url); }
+  catch { window.prompt("複製這個連結", url); return; }
+  button.textContent = "已複製";
+  setTimeout(() => { button.textContent = "分享"; }, 2000);
 }
 
 function activateHomeEntry(entry) {

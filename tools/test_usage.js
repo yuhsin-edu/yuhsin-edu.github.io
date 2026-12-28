@@ -32,6 +32,23 @@ function load(config,hostname='yuhsin-edu.github.io'){
  assert.ok(api._queue.slice(-2).every(q=>q.no_session===true),'每次完成都計入，不被統計服務的同一訪客去重');
  assert.equal(api._queue.find(q=>q.path==='compare-add').no_session,undefined,'其他統計維持原本去重方式');
 }
+// 自家計數：站內換頁不重複算造訪、宣傳來源只收白名單、自動程式不計。
+{
+ const run=(over={})=>{
+  const sent=[];
+  const window={YUHSIN_USAGE_CONFIG:{goatcounterCode:''},YUHSIN_STUDENT_AUTH_CONFIG:{supabaseUrl:'https://abc.supabase.co',publishableKey:'k'},
+   location:{hostname:'yuhsin-edu.github.io',origin:'https://yuhsin-edu.github.io',search:over.search||''},navigator:{userAgent:over.agent||'Mozilla/5.0'},
+   document:{referrer:over.referrer||'',createElement:()=>({dataset:{},addEventListener(){}}),head:{appendChild(){}}},
+   fetch:async(url,options)=>{if(url.endsWith('record_usage'))sent.push(...JSON.parse(options.body).p_events);return{ok:true,json:async()=>[]};},setTimeout:fn=>{window.flush=fn;return 1;},clearTimeout(){}};
+  vm.runInNewContext(src,{window,URL,console:{info(){}}});window.flush?.();
+  return sent.map(row=>row.join(' '));
+ };
+ assert.deepEqual(run(),['view site-visit']);
+ assert.deepEqual(run({referrer:'https://yuhsin-edu.github.io/dept/'}),[]);
+ assert.deepEqual(run({referrer:'https://www.facebook.com/',search:'?from=qr'}),['view site-visit','feature source/qr']);
+ assert.deepEqual(run({search:'?from=someone'}),['view site-visit']);
+ assert.deepEqual(run({agent:'Googlebot/2.1'}),[]);
+}
 // 學群探索與主站都載入統計程式，而且只送事件名稱。
 const curiosity=fs.readFileSync(path.join(__dirname,'../site/explore/curiosity/index.html'),'utf8');
 assert.match(curiosity,/\.\.\/\.\.\/usage\.js/);

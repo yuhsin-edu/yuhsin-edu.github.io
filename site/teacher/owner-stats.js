@@ -73,10 +73,10 @@
   const CHANNELS = { personal_application: '個人申請', star_recommendation: '繁星推薦', tech_application: '四技申請', exam_distribution: '分發入學', special_selection: '特殊選才', all: '全部管道' };
   const FILTER_NAMES = { channel: '入學管道', year: '年度', school: '學校', scope: '學校範圍', region: '地區', category: '學類捷徑', dual: '雙聯學位', keyword: '關鍵字搜尋', group: '學群', 'group-category': '學類', 'adv-group': '精準篩選・學群', 'adv-school': '精準篩選・學校', 'adv-exclude': '精準篩選・排除科目', 'adv-special': '精準篩選・特殊招生', 'apply-scope': '申請範圍', ownership: '公私立', top: '只看頂大', special: '特殊招生', subject: '有輸入的科目' };
   const VALUE_LABELS = { ...CHANNELS, on: '開啟', university: '一般大學', tech: '科大', public: '公立', private: '私立', top: '頂大', include: '包含', only: '只看', taipei: '雙北', taoyuan: '桃竹苗', taichung: '中彰投', chiayi: '雲嘉南', east: '宜花東', kaoping: '高屏', islands: '離島', 'area-north': '北部', 'area-central': '中部', 'area-south': '南部', 'area-east': '東部' };
-  const VIEW_LABELS = { 'site-visit': '網站造訪（每次開啟）', 'view/overview': '首頁', 'view/workbench': '校系查詢', 'view/placement': '落點分析', 'view/explorer': '十八學群', 'view/compare': '追蹤清單', 'view/quality': '資料品質', curiosity: '學群探索' };
+  const VIEW_LABELS = { 'site-visit': '網站造訪（每次開啟）', 'view/overview': '首頁', 'view/workbench': '校系查詢', 'view/placement': '落點分析', 'view/explorer': '十八學群', 'view/compare': '追蹤清單', 'view/quality': '資料品質', curiosity: '學群探索', 'for-teachers': '給老師', 'dept/index': '校系一覽', 'dept/channel': '校系頁・管道', 'dept/school': '校系頁・學校', 'dept/schools': '找學校', 'dept/program': '校系頁・校系' };
   const FEATURE_LABELS = { 'placement-run': '查看落點分析結果', 'official-link': '點官方簡章', 'contact-click': '回報錯誤', 'from-curiosity': '從學群探索結果進入', 'explorer-to-workbench': '十八學群帶條件到校系查詢' };
   // 同一類的功能點擊合併成一列（例如每個校系的官方簡章），小字列出最多的幾項。
-  const FEATURE_GROUPS = [['official-link|', '點官方簡章'], ['home-entry/', '首頁入口'], ['explorer-group/', '十八學群・打開學群'], ['explorer-category/', '十八學群・打開學類'], ['placement-category-', '落點分析・學類捷徑']];
+  const FEATURE_GROUPS = [['official-link|', '點官方簡章'], ['home-entry/', '首頁入口'], ['source/', '宣傳來源'], ['teacher-page/', '老師頁'], ['explorer-group/', '十八學群・打開學群'], ['explorer-category/', '十八學群・打開學類'], ['placement-category-', '落點分析・學類捷徑']];
 
   function usageLabel(kind, key) {
     if (kind === 'detail-open') { const [school, dept, channel] = key.split('|'); return `${school} ${dept || ''}${channel ? `（${CHANNELS[channel] || channel}）` : ''}`; }
