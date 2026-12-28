@@ -49,7 +49,7 @@ let advancedFilterDraft = null;
 
 const fmt = new Intl.NumberFormat("zh-Hant-TW");
 // 資料檔沒有在 data/data_years.json 列出版本號時才用這個（見 fetchJson）。
-const DATA_VERSION = "20261228-official-check";
+const DATA_VERSION = "20261228-star-rank";
 let DATA_FILE_VERSIONS = {};
 // 十八學群對應（group_departments.json）另有版本號：只改學群資料時更新這裡，不必讓整份校系資料重新下載。
 const GROUP_VERSION = "20261203-strict-match";
