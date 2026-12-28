@@ -164,14 +164,28 @@ function latestTrendFile(prefix) {
     .sort((a, b) => Number(pattern.exec(b)[2]) - Number(pattern.exec(a)[2]) || Number(pattern.exec(b)[1]) - Number(pattern.exec(a)[1]))[0] || null;
 }
 
+// 頁尾「資料收錄」的總筆數：招生資料＋特殊選才＋趨勢檔裡更早年度（招生資料沒有的年度，例如 113）的歷年結果。
+function countCollectedRecords(trendFiles) {
+  const read = (name) => JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
+  const records = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
+  const years = new Set(records.map((record) => String(record.year)));
+  const special = yearsOfFiles(/^special_admissions_(\d{3})\.json$/)
+    .reduce((sum, year) => sum + read(`special_admissions_${year}.json`).records.length, 0);
+  const earlier = Object.values(trendFiles).reduce((sum, name) => sum + read(name).programs
+    .reduce((count, program) => count + Object.keys(program.years || {}).filter((year) => !years.has(year)).length, 0), 0);
+  return records.length + special + earlier;
+}
+
 function writeDataYears() {
   const specialRequirementsYears = yearsOfFiles(/^special_requirements_(\d{3})\.json$/);
+  const trendFiles = Object.fromEntries(Object.entries({ personal_application: 'apply', star_recommendation: 'star', exam_distribution: 'distribution' })
+    .map(([channel, prefix]) => [channel, latestTrendFile(prefix)]).filter(([, name]) => name));
   const manifest = {
+    totalRecords: countCollectedRecords(trendFiles),
     specialAdmissionYears: yearsOfFiles(/^special_admissions_(\d{3})\.json$/),
     specialRequirementsYear: specialRequirementsYears[0] || null,
     // 趨勢檔取每個管道年份最新的一份（例如之後新增 apply_trends_114_116.json 就自動改用它）。
-    trendFiles: Object.fromEntries(Object.entries({ personal_application: 'apply', star_recommendation: 'star', exam_distribution: 'distribution' })
-      .map(([channel, prefix]) => [channel, latestTrendFile(prefix)]).filter(([, name]) => name)),
+    trendFiles,
     files: fileVersions(),
   };
   fs.writeFileSync(dataYearsPath, `${JSON.stringify(manifest, null, 2)}\n`);

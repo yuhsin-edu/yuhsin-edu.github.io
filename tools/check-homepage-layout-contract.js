@@ -39,7 +39,7 @@ if (!/data-show-qr/.test(teachers) || !/示範畫面，學生皆為虛構/.test(
 });
 if (!/id="about"[\s\S]*?讓學生成為<br>自己未來的主人/.test(html)) fail("Homepage should introduce the author.");
 if (!/id="aboutActions"[^>]*hidden/.test(html) || !/function setupContactLinks/.test(app)) fail("Contact buttons should stay hidden until contact-config.js is filled.");
-if (!/class="site-foot"[\s\S]*?id="sideRecordCount"/.test(html)) fail("Footer should show the data status.");
+if (!/class="site-foot"[\s\S]*?資料收錄：<span id="sideRecordCount"/.test(html) || !/collectedRecordCount \|\| state\.records\.length/.test(app)) fail("Footer should show the total number of collected records.");
 if (!/@media \(max-width: 1020px\)[\s\S]*?body\.menu-open \.top-nav \{ display: grid; \}/.test(css)) fail("The phone menu should open from the menu button.");
 if (/home-campus-wide\.jpg|home-study\.jpg/.test(html)) fail("Homepage should not reuse the old stock photos.");
 console.log("Homepage layout contract passed.");

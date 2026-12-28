@@ -1526,11 +1526,14 @@ function activateHomeEntry(entry) {
 // 讀不到時才用下面的預設值。
 let SPECIAL_ADMISSION_YEARS = [116, 115, 114];
 let SPECIAL_REQUIREMENTS_YEAR = 116;
+let collectedRecordCount = 0;
 
 async function loadDataYears() {
   // 這個小檔每次都向伺服器確認，其他資料檔才知道有沒有更新。
   const manifest = await fetch("./data/data_years.json", { cache: "no-cache" }).then(response => response.ok ? response.json() : null).catch(() => null);
   if (manifest?.files && typeof manifest.files === "object") DATA_FILE_VERSIONS = manifest.files;
+  // 頁尾顯示全站收錄總數（tools/build_site_data.js 依資料檔計算）；讀不到時由 rebuildRecords 改用已載入的筆數。
+  collectedRecordCount = Number(manifest?.totalRecords) || 0;
   Object.entries(manifest?.trendFiles || {}).forEach(([channel, name]) => {
     if (channel in TREND_FILES && /^[\w-]+\.json$/.test(name)) TREND_FILES[channel] = `./data/${name}`;
   });
@@ -1585,8 +1588,7 @@ function rebuildRecords() {
   const special = AdmissionCatalog.initialize(state.baseRecords, state.specialItems).map(record => previous.get(record.id) || record);
   state.records = [...state.baseRecords, ...special];
   buildRecordIndexes();
-  // 頁尾筆數與校系查詢預設（未篩選）的筆數一致：各管道最新年度，不含公費生、原住民等特殊招生組。
-  if (els.sideRecordCount) els.sideRecordCount.textContent = `${fmt.format(state.records.filter(record => specialAdmissionModeAllows(record, "exclude") && recordInWorkbenchYear(record, "latest")).length)} 筆資料`;
+  if (els.sideRecordCount) els.sideRecordCount.textContent = `${fmt.format(collectedRecordCount || state.records.length)} 筆資料`;
 }
 
 // 等瀏覽器把目前畫面畫出來之後再繼續（背景工作不要卡住第一次顯示）。
