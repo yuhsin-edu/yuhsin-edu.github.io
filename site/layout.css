@@ -50,6 +50,8 @@ body { background: var(--page); }
 #overviewView { max-width: none; }
 .home-b { display: flex; flex-direction: column; gap: 48px; }
 .home-top, .home-tools { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px 48px; }
+/* 下排：找學校／找管道／十八學群在左，落點分析在右；手機版仍是落點分析在前。 */
+.home-tools { grid-template-columns: 320px minmax(0, 1fr); }
 .phone-only { display: none !important; }
 .home-spot { position: relative; display: flex; align-items: flex-end; min-height: 400px; border-radius: 20px; background: var(--night); color: #fff; overflow: hidden; }
 .home-spot picture, .home-spot img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -178,7 +180,7 @@ body { background: var(--page); }
   .home-score-grid { gap: 10px 8px; }
   .home-score-grid input, .home-score-grid select { padding: 0 8px; }
   .home-score-run { font-size: 15px; }
-  .home-finds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .home-finds { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .home-finds .home-find { flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px; border-radius: 20px; }
   .home-find.is-dept { border: 1px solid var(--orange-line); background: var(--orange-sheet); }
   .home-find.is-group { border: 1px solid var(--blue-line); background: var(--blue-sheet); }

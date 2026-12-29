@@ -3,6 +3,7 @@
    輸出：
      site/data/schools.json                                    註冊頁選單（瀏覽器載入）
      supabase/migrations/20261123100000_school_directory.sql   資料庫學校表（註冊時驗證學校代碼）
+     supabase/migrations/20261229100000_experimental_education.sql   各縣市的實驗教育選項（同一張表）
    用法：node tools/build_school_list.js [CSV 路徑] */
 "use strict";
 const fs = require("fs");
@@ -13,8 +14,16 @@ const SOURCE = process.argv[2] || path.join(ROOT, "site/data/sources/moe_high_sc
 const JSON_OUT = path.join(ROOT, "site/data/schools.json");
 const SQL_OUT = path.join(ROOT, "supabase/migrations/20261123100000_school_directory.sql");
 
-// 依內政部行政區排列（北到南、本島到離島）。
+const EXPERIMENTAL_SQL_OUT = path.join(ROOT, "supabase/migrations/20261229100000_experimental_education.sql");
+
+// 依內政部行政區排列（北到南、本島到離島）。實驗教育代碼用到這個順序，只能往後加，不能重排。
 const COUNTY_ORDER = ["臺北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "臺中市", "彰化縣", "南投縣", "雲林縣", "嘉義市", "嘉義縣", "臺南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "臺東縣", "澎湖縣", "金門縣", "連江縣"];
+
+// 非學校型態實驗教育（實施條例第 4 條的機構、團體、個人三種方式）不在教育部學校名錄，
+// 每個縣市各給一組代碼：EX＋縣市序號兩碼＋方式兩碼。實驗「學校」在名錄裡，不用這組。
+const EXPERIMENTAL = ["機構實驗教育", "團體實驗教育", "自學（個人實驗教育）"];
+const two = n => String(n).padStart(2, "0");
+const experimentalFor = county => EXPERIMENTAL.map((name, i) => [`EX${two(COUNTY_ORDER.indexOf(county) + 1)}${two(i + 1)}`, name]);
 
 function parseCsv(text) {
   const rows = [];
@@ -68,6 +77,7 @@ function build(csvText) {
   const year = Number([...years][0]);
   const counties = COUNTY_ORDER.filter(c => byCounty.has(c)).map(c => ({
     name: c,
+    experimental: experimentalFor(c),
     // 公立在前、私立在後，同類依代碼排序，與教育部名錄一致。
     schools: byCounty.get(c).sort((a, b) => a[0].localeCompare(b[0])),
   }));
@@ -100,13 +110,32 @@ commit;
 `;
 }
 
+function toExperimentalSql({ year, counties }) {
+  const values = counties.flatMap(c => c.experimental.map(([code, name]) => `(${sqlText(code)},${sqlText(name)},${sqlText(c.name)},${year})`));
+  return `-- 由 tools/build_school_list.js 產生，請勿手動修改。
+-- 會員註冊：每個縣市加上機構、團體、個人（自學）三種非學校型態實驗教育，共 ${values.length} 筆。
+begin;
+insert into public.schools(code, name, county, source_year) values
+${values.join(",\n")}
+on conflict (code) do update set name = excluded.name, county = excluded.county, source_year = excluded.source_year;
+
+do $$ begin
+  if to_regclass('supabase_migrations.schema_migrations') is not null then
+    insert into supabase_migrations.schema_migrations(version, name) values ('20261229100000', 'experimental_education') on conflict do nothing;
+  end if;
+end $$;
+commit;
+`;
+}
+
 if (require.main === module) {
   const data = build(fs.readFileSync(SOURCE, "utf8"));
   const json = { source: "教育部統計處高級中等學校名錄", sourceUrl: `https://stats.moe.gov.tw/files/school/${data.year}/high.csv`, year: data.year, total: data.total, counties: data.counties };
   fs.writeFileSync(JSON_OUT, JSON.stringify(json) + "\n");
   fs.writeFileSync(SQL_OUT, toSql(data));
+  fs.writeFileSync(EXPERIMENTAL_SQL_OUT, toExperimentalSql(data));
   console.log(`${data.year} 學年度：${data.counties.length} 縣市、${data.total} 所學校`);
   console.log("已寫入 " + path.relative(ROOT, JSON_OUT) + "、" + path.relative(ROOT, SQL_OUT));
 }
 
-module.exports = { parseCsv, build, toSql, COUNTY_ORDER };
+module.exports = { parseCsv, build, toSql, toExperimentalSql, COUNTY_ORDER, EXPERIMENTAL };

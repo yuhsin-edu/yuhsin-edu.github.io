@@ -99,7 +99,7 @@
     select.replaceChildren(first, ...options.map(([value, label]) => new Option(label, value)));
   }
   function loadSchools() {
-    if (!schoolsLoad) schoolsLoad = fetch(new URL("data/schools.json?v=115", auth.baseUrl).href, { cache: "force-cache" })
+    if (!schoolsLoad) schoolsLoad = fetch(new URL("data/schools.json?v=115-experimental", auth.baseUrl).href, { cache: "force-cache" })
       .then(response => { if (!response.ok) throw new Error(); return response.json(); })
       .then(data => {
         schools = data;
@@ -110,7 +110,15 @@
   }
   regFields.county.addEventListener("change", () => {
     const county = schools?.counties.find(c => c.name === regFields.county.value);
-    fillSelect(regFields.school, county ? "請選擇學校" : "請先選縣市", county ? county.schools : []);
+    // 實驗教育（機構、團體、自學）放最上面，不用捲過整份學校名單才找得到。
+    fillSelect(regFields.school, county ? "請選擇學校" : "請先選縣市", []);
+    for (const [label, options] of county ? [["實驗教育", county.experimental || []], ["高中職", county.schools]] : []) {
+      if (!options.length) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      group.append(...options.map(([value, name]) => new Option(name, value)));
+      regFields.school.append(group);
+    }
     regFields.school.disabled = !county;
   });
   function loadNotice() {
