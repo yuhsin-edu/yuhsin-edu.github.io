@@ -275,11 +275,6 @@
 /* 整列可點開詳情。 */
 .rec-row { cursor: pointer; }
 
-/* 特選：名額與報名同一排，放不下時報名換到下一行。 */
-.rec-key-inline { flex-wrap: wrap; gap: 4px 20px; }
-.rec-key-pair { display: inline-flex; align-items: baseline; gap: 4px 12px; }
-.rec-key-inline .rec-key-pair:not(:first-child) .rec-label { min-width: 0; }
-
 .rec-label {
   flex: 0 0 auto;
   min-width: 56px;
@@ -314,6 +309,27 @@
   margin-left: 16px;
   color: var(--muted);
   font-size: 13px;
+}
+
+/* 列表顯示的是前一年結果：年份用橘褐色，和當年資料分開。 */
+.rec-year,
+.rec-changed {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* 間距放在前一項右側，手機換行後提醒才會靠左對齊。 */
+.rec-year { margin-right: 10px; }
+.rec-item:has(+ .rec-changed) { margin-right: 12px; }
+
+.rec-year {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.rec-changed {
+  color: #c0271d;
+  font-weight: 700;
 }
 
 .rec-item {

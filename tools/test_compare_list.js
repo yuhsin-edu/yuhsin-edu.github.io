@@ -79,7 +79,7 @@ assert.ok(html.includes('id="compareYearFilter"'));
 // Star admission rounds share the same row markup, bold values and separators.
 context.starThresholdParts = () => ['英文 均標'];
 context.starRoundRows = () => [{ items: ['在校 5%', '英文 13'] }, { items: ['在校 8%', '英文 12'] }];
-vm.runInContext(source.match(/function recordSummary\([\s\S]*?\n\}/)[0], context);
+for (const name of ['previousResultKey', 'recordSummary']) vm.runInContext(source.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n\\}`))[0], context);
 const starRecord = { ...records[0], channelKey: 'star_recommendation' };
 for (const comparing of [false, true]) {
   const starRow = context.workbenchRecordRowHtml(starRecord, comparing);

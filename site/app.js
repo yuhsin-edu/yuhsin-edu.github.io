@@ -4552,10 +4552,7 @@ function workbenchRecordRowHtml(record, comparing = false, showHot = false) {
   const summary = recordSummary(record);
   const keyPart = (key) => `<span class="rec-label">${escapeHtml(key.label)}</span><span class="rec-key-value">${key.html}</span>`;
   const keys = [summary.key, summary.secondKey].filter(Boolean);
-  // 特選：名額與報名同一排。
-  const keyHtml = summary.inlineKeys
-    ? (keys.length ? `<p class="rec-key rec-key-inline">${keys.map((key) => `<span class="rec-key-pair">${keyPart(key)}</span>`).join("")}</p>` : "")
-    : keys.map((key) => `<p class="rec-key">${keyPart(key)}</p>`).join("");
+  const keyHtml = keys.map((key) => `<p class="rec-key">${keyPart(key)}</p>`).join("");
   const joiner = summary.sub?.joiner || "、";
   const subHtml = summary.sub ? `<p class="rec-sub"><span class="rec-label">${escapeHtml(summary.sub.label)}</span><span>${String(summary.sub.text).split(joiner).map((item) => `<span class="rec-item">${escapeHtml(item)}</span>`).join(joiner)}</span></p>` : "";
   const name = `${record.schoolName}${record.departmentName}`;
@@ -4582,18 +4579,48 @@ function workbenchRecordRowHtml(record, comparing = false, showHot = false) {
     `;
 }
 
+// 今年還沒有結果時，列表改顯示前一年同校系的結果，數字前面用不同顏色標年份。
+// 今年的篩選科目、採計或比序改了，去年的數字不能直接比較，另外加註。
+// previousResult 由 tools/build_site_data.js 產生；結果公布、移除 resultsPending 後自動改顯示當年數字。
+function previousResultKey(record) {
+  const previous = record.resultsPending && record.previousResult;
+  if (!previous) return null;
+  const changes = record.ruleChanges?.changes || [];
+  let label = "一階最低";
+  let items = [];
+  let changed = "";
+  if (record.channelKey === "personal_application") {
+    items = personalApplicationDisplayResults(previous).map((item) => formatSubjectScore(trendSubjectLabel(item.subjects), item.score));
+    if (changes.some((item) => /篩選倍率$/.test(item.item) && (item.from === "無") !== (item.to === "無"))) changed = "今年科目不同";
+  } else if (record.channelKey === "star_recommendation") {
+    const standards = previous.starAdmissionResult?.distributionStandards || [];
+    const field = standards.some((item) => hasDisplayValue(item.firstRoundStandard)) ? "firstRoundStandard" : "secondRoundStandard";
+    label = field === "firstRoundStandard" ? "第一輪" : "第二輪";
+    items = standards.filter((item) => hasDisplayValue(item[field]))
+      .map((item) => `${/^學測/.test(item.item) ? "學測" : ""}${compactStarDistributionItem(item.item)} ${item[field]}`);
+    if (changes.some((item) => item.item === "分發比序")) changed = "今年比序不同";
+  } else if (record.channelKey === "tech_application") {
+    const { screeningStandard, screeningLevel } = previous.techApplication || {};
+    if (screeningStandard === 0) items = ["未篩除申請者"];
+    else if (screeningLevel != null && screeningLevel !== "") items = [String(Number(formatTechLevel(screeningLevel, 2)))];
+    if (changes.some((item) => item.item === "學測採計")) changed = "今年採計不同";
+  }
+  if (!items.length) return null;
+  // 頓號和前一項包在一起，手機換行時不會跑到行首。
+  const html = items.map((text, index) => `<span class="rec-item"><b>${escapeHtml(text)}</b>${index < items.length - 1 ? "、" : ""}</span>`).join("");
+  return { label, html: `<span class="rec-year">${escapeHtml(previous.year)} 年</span>${html}${changed ? `<span class="rec-changed">${changed}</span>` : ""}` };
+}
+
 // 依管道整理主要條件與補充門檻；繁星兩階段維持同等格式。
 function recordSummary(record) {
   const steps = (items) => items.map((text) => `<b>${escapeHtml(text)}</b>`).join('<i class="rec-step" aria-hidden="true">›</i><span class="sr-only">，</span>');
   if (record.specialSelection) {
-    // 上排名額與報名日期並排，下排一行甄選方式；門檻等細節留在詳情頁。
+    // 上排報名日期，下排一行甄選方式；名額、門檻等細節留在詳情頁。
     const range = specialRegistrationRange(record.specialSelection);
     const shortEnd = (start, end) => end.slice(0, 4) === start.slice(0, 4) ? end.slice(5) : end;
     const exam = specialExamSummaryText(record.specialSelection);
     return {
-      inlineKeys: true,
-      key: { label: "名額", html: `<b>${escapeHtml(record.quota)} 名</b>` },
-      secondKey: range ? { label: "報名", html: `<span class="sp-reg-date">${escapeHtml(range.start)} ~ ${escapeHtml(shortEnd(range.start, range.end))}</span>` } : null,
+      key: range ? { label: "報名", html: `<span class="sp-reg-date">${escapeHtml(range.start)} ~ ${escapeHtml(shortEnd(range.start, range.end))}</span>` } : null,
       sub: exam ? { label: "甄選", text: exam, joiner: "+" } : null,
     };
   }
@@ -4604,7 +4631,7 @@ function recordSummary(record) {
     const thresholds = parts.filter((part) => part.type === "threshold").map((part) => part.text);
     const key = screening.length
       ? { label: "一階篩選", html: steps(screening) }
-      : status.length ? { label: "一階篩選", html: `<span class="rec-muted">${escapeHtml(status.join("、"))}</span>` } : null;
+      : previousResultKey(record) || (status.length ? { label: "一階篩選", html: `<span class="rec-muted">${escapeHtml(status.join("、"))}</span>` } : null);
     return { key, sub: thresholds.length ? { label: "申請門檻", text: thresholds.join("、") } : null };
   }
   if (record.channelKey === "star_recommendation") {
@@ -4614,7 +4641,7 @@ function recordSummary(record) {
     const secondItems = second?.items || [];
     const key = firstItems.length
       ? { label: "一階", html: steps(firstItems) }
-      : (first ? { label: "一階", html: '<span class="rec-muted">從缺</span>' } : null);
+      : (first ? { label: "一階", html: '<span class="rec-muted">從缺</span>' } : previousResultKey(record));
     const secondKey = secondItems.length
       ? { label: "二階", html: steps(secondItems) }
       : (second ? { label: "二階", html: '<span class="rec-muted">從缺</span>' } : null);
@@ -4622,7 +4649,7 @@ function recordSummary(record) {
   }
   if (record.channelKey === "tech_application") {
     return {
-      key: { label: "一階最低", html: techScreeningHtml(record) },
+      key: previousResultKey(record) || { label: "一階最低", html: techScreeningHtml(record) },
       sub: record.weightedSubjectsText ? { label: "採計", text: record.weightedSubjectsText } : null,
     };
   }
@@ -4990,7 +5017,7 @@ function applySieveOverrideConfig(record) {
 
 // 修正表是人工對照官方原表的結果，載入時套回資料，詳情、列表與落點才會用同一組分數；官方已核對的資料不動。
 function applySieveCorrections(records) {
-  records.forEach((record) => {
+  records.flatMap((record) => (record.previousResult ? [record, record.previousResult] : [record])).forEach((record) => {
     if (!APPLY_SIEVE_SCORE_OVERRIDES[record.id] || record.admissionAudit?.resultStatus === "verified") return;
     record.applySieveResult = {
       ...record.applySieveResult,

@@ -89,6 +89,34 @@ function identityFlagsOf(record) {
   return flags;
 }
 
+// 簡章剛公告、還沒有結果的年度：附上前一年同校系的結果（只留列表會顯示的欄位），
+// 校系查詢第一次開啟就能顯示去年的數字，不必等舊年度載入。對應 site/app.js 的 previousResultKey。
+function previousResultOf(record, byId) {
+  const previous = record.resultsPending && byId.get(record.ruleChanges?.previousId);
+  if (!previous) return null;
+  const pick = (items, fields) => (items || []).map(item => Object.fromEntries(fields.filter(field => field in item).map(field => [field, item[field]])));
+  const base = { id: previous.id, year: previous.year };
+  if (record.channelKey === 'personal_application') {
+    const result = previous.applySieveResult;
+    if (!result) return null;
+    const ranked = pick(result.rankedItems, ['rank', 'subjects', 'score']);
+    return {
+      ...base,
+      ...(previous.admissionAudit ? { admissionAudit: { resultStatus: previous.admissionAudit.resultStatus } } : {}),
+      applySieveResult: { rankedItems: ranked, ...(ranked.length ? {} : { sieveResultItems: pick(result.sieveResultItems, ['subjects', 'score']) }) },
+    };
+  }
+  if (record.channelKey === 'star_recommendation') {
+    const standards = pick((previous.starAdmissionResult?.distributionStandards || []).filter(item => item.firstRoundStandard || item.secondRoundStandard), ['item', 'firstRoundStandard', 'secondRoundStandard']);
+    return standards.length ? { ...base, starAdmissionResult: { distributionStandards: standards } } : null;
+  }
+  if (record.channelKey === 'tech_application') {
+    const { screeningStandard, screeningLevel } = previous.techApplication || {};
+    return screeningStandard == null && screeningLevel == null ? null : { ...base, techApplication: { screeningStandard, screeningLevel } };
+  }
+  return null;
+}
+
 // 與 site/app.js 的 mergeRecordDetail 相同：把詳情欄位併回核心資料。
 function merge(core, detail) {
   const merged = { ...core };
@@ -120,6 +148,11 @@ function build({ check = false } = {}) {
     }
   });
   if (check) return { records: records.length };
+  const byId = new Map(records.map(record => [record.id, record]));
+  records.forEach((record, index) => {
+    const previousResult = previousResultOf(record, byId);
+    if (previousResult) cores[index].previousResult = previousResult;
+  });
   fs.writeFileSync(corePath, JSON.stringify(cores));
   // 首頁只先載入「各管道最新一年」（校系查詢預設看的資料），其餘年度在背景載入（對應 site/app.js 的 fetchRecords）。
   // 和 site/app.js 的 newestYearByChannel 相同：依 channelKey 算最新年度（軍校 115 屬個申，個申最新是 116，放在背景載入）。
@@ -206,4 +239,4 @@ if (require.main === module) {
   else console.log(`Site data split: ${result.records} records, core ${(result.coreBytes / 1e6).toFixed(1)} MB (原始 ${(result.sourceBytes / 1e6).toFixed(1)} MB).`);
 }
 
-module.exports = { build, split, merge, bucketOf, BUCKETS, DETAIL_FIELDS };
+module.exports = { build, previousResultOf, split, merge, bucketOf, BUCKETS, DETAIL_FIELDS };
